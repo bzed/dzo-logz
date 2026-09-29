@@ -493,6 +493,51 @@ class LogZ_WorldLogger
 	}
 
 	/**
+	    \brief Log one melee swing at its hit frame, hit or miss (WP-18).
+	    \details
+	        Wire event is PLAYER_ACTIVITY (no free enum bit) with msg "melee swing". Same roles as hit
+	        events: the weapon in hands is "attacker", the swinger "attacker_parent", the target the
+	        client named "victim" with the server's own "distance" to it. Whatever the client claims
+	        (target, hit position, zone) is in the "swing" DTO. Skips swingers without an identity
+	        (eAI) when filters.skip_ai_melee_swing is set.
+	    \param player  The swinger.
+	    \param weapon  Item in hands, null for bare hands.
+	    \param target  Target the client named, null for none.
+	    \param combat  The swinger's melee state (claimed hit position, zone, finisher).
+	    \param hitType Type of this swing.
+	*/
+	static void WithMeleeSwing(PlayerBase player, InventoryItem weapon, EntityAI target, DayZPlayerImplementMeleeCombat combat, EMeleeHitType hitType)
+	{
+		if (!LogZ_Config.IsLoaded() || !player || !combat || !LogZ_Levels.IsEnabled(LogZ_Level.INFO) || !LogZ_Events.IsEnabled(LogZ_Event.PLAYER_ACTIVITY))
+			return;
+
+		if (LogZ_Config.Get().filters.skip_ai_melee_swing && !player.GetIdentity())
+			return;
+
+		ref map<string, string> dto = new map<string, string>();
+		string json;
+
+		if (LogZ_GameLogger.SerializeObject(weapon, json))
+			dto.Insert("attacker", json);
+
+		if (LogZ_GameLogger.SerializeObject(player, json))
+			dto.Insert("attacker_parent", json);
+
+		if (target) {
+			if (LogZ_GameLogger.SerializeObject(target, json))
+				dto.Insert("victim", json);
+
+			dto.Insert("distance", LogZ_Utils.Distance(player, target));
+		}
+
+		LogZ_DTO_MeleeSwing swing = new LogZ_DTO_MeleeSwing(player, combat, hitType, target != null);
+		if (LogZ.GetSerializer().WriteToString(swing, false, json))
+			dto.Insert("swing", json);
+
+		LogZ.Log("melee swing", LogZ_Level.INFO, LogZ_Event.PLAYER_ACTIVITY, dto);
+	}
+
+	/**
 	    \brief Log a periodic movement/stamina snapshot of a player (WP-5).
 	    \details
 	        Wire event is PLAYER_ACTIVITY (no free enum bit) with msg "player snapshot"; the

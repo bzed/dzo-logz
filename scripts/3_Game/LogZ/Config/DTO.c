@@ -195,6 +195,10 @@ class LogZ_ConfigDTO_Filters
 	// Fire events are unthrottled by default and eAI fires a lot; the analyzer ignores AI shooters.
 	bool skip_ai_weapon_fire = true;
 
+	// Skip AI (eAI) swingers in `melee swing` lines (PLAYER_ACTIVITY, WP-18).
+	// eAI swings a lot and the analyzer ignores AI attackers.
+	bool skip_ai_melee_swing = true;
+
 	// Trace a server-side line of sight from the attacker's head to the hit point for every
 	// real-player firearm or melee hit on a player, zombie or animal, and put the result on the
 	// hit line (`damage.los*`). One raycast per such hit line. Vanilla checks no line of sight,

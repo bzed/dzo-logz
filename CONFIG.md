@@ -124,6 +124,9 @@ Changes require a server restart to take effect.
   Skip AI (eAI) shooters in `WEAPON_FIRE` events. Fire events are
   unthrottled by default and eAI fires a lot; the analyzer ignores AI
   shooters.
+* **`filters.skip_ai_melee_swing`** (`bool`) = true -
+  Skip AI (eAI) swingers in `melee swing` lines (PLAYER_ACTIVITY, WP-18).
+  eAI swings a lot and the analyzer ignores AI attackers.
 * **`filters.hit_los`** (`bool`) = true -
   Trace a server-side line of sight from the attacker's head to the hit
   point for every real-player firearm or melee hit on a player, zombie or
