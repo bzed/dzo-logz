@@ -13,6 +13,9 @@ class LogZ_GameLogger
 {
 	protected static ref map<int, int> s_ProjectileLastMs;
 	protected static ref map<int, int> s_ClaimLastMs;
+	protected static ref map<int, int> s_PlantLookupMs;
+	protected static ref map<int, float> s_PlantLookupDist;
+	protected static ref map<int, vector> s_PlantLookupPos;
 	protected static ref map<string, string> s_ZoneClaim;
 	protected static int s_ZoneClaimMs;
 
@@ -282,6 +285,12 @@ class LogZ_GameLogger
 		if (water)
 			dto.Insert("water", "1");
 
+		if (firearm && shooter && surface.IndexOf("Hit_Foliage") == 0) {
+			float plantM = PlantDistance(shooter.GetID(), pos);
+			if (plantM > -2)
+				dto.Insert("plant_m", (Math.Round(plantM * 10) / 10).ToString());
+		}
+
 		if (firearm) {
 			dto.Insert("exit_pos", Vec(exitPos));
 			dto.Insert("in_speed", Vec(inSpeed));
@@ -300,6 +309,61 @@ class LogZ_GameLogger
 			dto.Insert("no_shooter", "1");
 
 		LogZ.Log(msg, lvl, LogZ_Event.SYSTEM_GAME, dto);
+	}
+
+	/**
+	    \brief Distance from a claim point to the nearest map tree or bush, -1 when none lies within
+	           thresholds.plant_radius_m, -2 when no lookup was made (disabled or throttled).
+	    \details
+	        A forged foliage claim names an impact where nothing grows; the server is the only place
+	        that knows the map objects. g_Game.GetObjectsAtPosition3D returns the baked-in map trees
+	        and bushes on a dedicated server (verified 2026-10-02 on the local server, with
+	        IsTree/IsBush, 1.5-12 ms in forest). Per shooter at most one lookup per
+	        throttling.plant_lookup_ms; inside that window a claim within 5 m of the last lookup that
+	        found a plant reuses its distance, anything else is not judged (-2).
+	*/
+	protected static float PlantDistance(int shooterKey, vector pos)
+	{
+		float radius = LogZ_Config.Get().thresholds.plant_radius_m;
+		if (radius <= 0)
+			return -2;
+
+		if (!s_PlantLookupMs) {
+			s_PlantLookupMs = new map<int, int>();
+			s_PlantLookupDist = new map<int, float>();
+			s_PlantLookupPos = new map<int, vector>();
+		}
+
+		int now = g_Game.GetTime();
+		int intervalMs = LogZ_Config.Get().throttling.plant_lookup_ms;
+		int lastMs;
+		if (intervalMs > 0 && s_PlantLookupMs.Find(shooterKey, lastMs) && (now - lastMs) < intervalMs) {
+			float lastDist = s_PlantLookupDist.Get(shooterKey);
+			if (lastDist >= 0 && vector.Distance(s_PlantLookupPos.Get(shooterKey), pos) <= 5)
+				return lastDist;
+
+			return -2;
+		}
+
+		array<Object> objects = new array<Object>();
+		array<CargoBase> proxies = new array<CargoBase>();
+		g_Game.GetObjectsAtPosition3D(pos, radius, objects, proxies);
+
+		float best = -1;
+		foreach (Object obj : objects) {
+			if (!obj || !(obj.IsTree() || obj.IsBush()))
+				continue;
+
+			float d = vector.Distance(obj.GetPosition(), pos);
+			if (best < 0 || d < best)
+				best = d;
+		}
+
+		s_PlantLookupMs.Set(shooterKey, now);
+		s_PlantLookupDist.Set(shooterKey, best);
+		s_PlantLookupPos.Set(shooterKey, pos);
+
+		return best;
 	}
 
 	/**

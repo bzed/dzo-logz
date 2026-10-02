@@ -164,6 +164,13 @@ Changes require a server restart to take effect.
   (default). Claims that would make the server spawn a gas zone or explosion
   from a source that is not a launcher in the shooter's hands are always
   logged.
+* **`throttling.plant_lookup_ms`** (`int`) = 500 -
+  Minimum interval in milliseconds between tree/bush lookups for firearm
+  claims on a foliage surface (`plant_m` on the claim line), per shooter.
+  The lookup walks the map objects around the claim point (1.5-12 ms in
+  forest), so it is limited; a claim inside the window within 5 m of the
+  last lookup reuses its result when that found a plant, otherwise it
+  carries no `plant_m`. 0 - look up for every such claim.
 * **`throttling.juncture_timeout_ms`** (`int`) = 5000 -
   Minimum interval in milliseconds between `action juncture timeout` lines
   per player. A stuck action re-triggers OnJunctureTimedOut roughly once a
@@ -189,6 +196,11 @@ Changes require a server restart to take effect.
   `throttling.sync_juncture_ms`'s window (or 1000 ms if that throttle is
   off) at or above this count escalate the line to WARN: the
   delete-spam-while-an-action-or-throw-is-running pattern (plan 2.13).
+* **`thresholds.plant_radius_m`** (`float`) = 12.0 -
+  Radius in metres around a firearm claim on a foliage surface within which
+  a map tree or bush must stand (distance to its base, so a canopy hit can
+  lie ~19 m from the trunk; 14 days of live claims: p99 12.5 m). Written as
+  `plant_m` on the claim line, -1 when none was found. 0 - no lookup.
 
 ### Geo
 

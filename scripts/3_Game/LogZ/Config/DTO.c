@@ -247,6 +247,13 @@ class LogZ_ConfigDTO_Throttling
 	// launcher in the shooter's hands are always logged.
 	int hit_claim_ms = 0;
 
+	// Minimum interval in milliseconds between tree/bush lookups for firearm claims on a foliage
+	// surface (`plant_m` on the claim line), per shooter. The lookup walks the map objects around
+	// the claim point (1.5-12 ms in forest), so it is limited; a claim inside the window within
+	// 5 m of the last lookup reuses its result when that found a plant, otherwise it carries no
+	// `plant_m`. 0 - look up for every such claim.
+	int plant_lookup_ms = 500;
+
 	// Minimum interval in milliseconds between `action juncture timeout` lines per player.
 	// A stuck action re-triggers OnJunctureTimedOut roughly once a second, so this bounds the volume.
 	int juncture_timeout_ms = 5000;
@@ -271,6 +278,7 @@ class LogZ_ConfigDTO_Throttling
 		quantity_change_ms = Math.Clamp(quantity_change_ms, 0, 60000);
 		projectile_ms = Math.Clamp(projectile_ms, 0, 60000);
 		hit_claim_ms = Math.Clamp(hit_claim_ms, 0, 60000);
+		plant_lookup_ms = Math.Clamp(plant_lookup_ms, 0, 60000);
 		juncture_timeout_ms = Math.Clamp(juncture_timeout_ms, 0, 60000);
 		sync_juncture_ms = Math.Clamp(sync_juncture_ms, 0, 60000);
 		rpc_audit_ms = Math.Clamp(rpc_audit_ms, 0, 60000);
@@ -292,6 +300,12 @@ class LogZ_ConfigDTO_Thresholds
 	// delete-spam-while-an-action-or-throw-is-running pattern (plan 2.13).
 	int delete_item_burst = 3;
 
+	// Radius in metres around a firearm claim on a foliage surface within which a map tree or bush
+	// must stand (distance to its base, so a canopy hit can lie ~19 m from the trunk; 14 days of
+	// live claims: p99 12.5 m). Written as `plant_m` on the claim line, -1 when none was found.
+	// 0 - no lookup.
+	float plant_radius_m = 12.0;
+
 	/**
 	    \brief Normalizes configuration values within valid ranges.
 	*/
@@ -300,6 +314,7 @@ class LogZ_ConfigDTO_Thresholds
 		hit_damage = Math.Clamp(hit_damage, -1, 1000);
 		hit_damage_vehicle = Math.Clamp(hit_damage_vehicle, -1, 1000);
 		delete_item_burst = Math.Clamp(delete_item_burst, 1, 1000);
+		plant_radius_m = Math.Clamp(plant_radius_m, 0, 50);
 	}
 }
 
