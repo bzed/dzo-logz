@@ -1,4 +1,4 @@
-# LogZ
+# dzo_logz
 
 <!-- markdownlint-disable-next-line MD033 -->
 <img src="logo.png" alt="MetricZ" align="right" width="300">
@@ -18,6 +18,20 @@ This logger is not about errors and exceptions; it is about server
 statistics and analytics. The main goals are not to spam with noisy events
 but to provide server administrators with the most important and useful data
 to study player activity and behavior.
+
+> [!NOTE]
+> **About this fork.** `dzo_logz` is a fork of [LogZ] by WoozyMasta, renamed
+> so that it integrates more closely into **dzo**, the
+> [DayZ Server Operator](https://github.com/bzed/dayz-server-operator)
+> (it installs, configures, updates and watches DayZ servers on Debian with
+> rootless podman). The rename gives it its own mod name, addon prefix and
+> signing key, so it can be installed next to the original LogZ and shipped
+> through dzo like the other `dzo_*` servermods. The log format is unchanged
+> and stays compatible with `logz-analyzer`. Configuration and logs now live
+> in dzo's profile directory, `$profile:dzo/logz/` (an existing
+> `$profile:logz/config.json` is copied there once; move old logs and update
+> your log collector). Upstream credit and the GPL-3.0-or-later
+> licence remain with WoozyMasta.
 
 > [!WARNING]  
 > **BETA VERSION**
@@ -65,15 +79,15 @@ to study player activity and behavior.
 
 1. Install the mod on the server. Subscribe via Workshop or download the PBO
    from releases. A key is not required for a server-side mod!
-1. Add `-servermod=@LogZ` to the server launch parameters.
+1. Add `-servermod=@dzo_logz` to the server launch parameters.
 1. Start the server.
 1. The configuration file will be automatically created at
-   `$profile:logz/config.json`.
-1. Logs will be written to `$profile:logz/logs/`.
+   `$profile:dzo/logz/config.json`.
+1. Logs will be written to `$profile:dzo/logz/logs/`.
 
 ## Configuration
 
-Configuration is handled via a JSON file located at `$profile:logz/config.json`.
+Configuration is handled via a JSON file located at `$profile:dzo/logz/config.json`.
 Changes require a server restart to take effect.
 
 See [CONFIG.md](./CONFIG.md) for a detailed description of all parameters.
@@ -218,10 +232,10 @@ The mod has built-in support for popular modifications:
   `code lock unlocked`, `code lock code set`, `code lock code changed` (with
   `was_locked` and `known_user`: Expansion's server does not check either
   before changing a code) and `code lock locked` (debug). Entered codes are
-  never logged. The hooks ship as a second addon, `logz_expansion.pbo`, in the
-  same `@LogZ` folder: its `requiredAddons` make it compile after Expansion.
+  never logged. The hooks ship as a second addon, `dzo_logz_expansion.pbo`, in the
+  same `@dzo_logz` folder: its `requiredAddons` make it compile after Expansion.
   Without Expansion the server prints a harmless
-  `Addon 'LogZ_Expansion_BaseBuilding' requires addon ...` warning and the
+  `Addon 'dzo_logz_Expansion_BaseBuilding' requires addon ...` warning and the
   hooks compile to nothing (`#ifdef EXPANSIONMODBASEBUILDING`). Every code lock
   line also carries the territory of the lock (`territory_id`,
   `territory_owner_uid`, `territory_member`).

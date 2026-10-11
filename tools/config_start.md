@@ -2,7 +2,7 @@
 
 > Automatically generated configuration reference.
 
-Configuration is handled via a JSON file located at `$profile:logz/config.json`.
+Configuration is handled via a JSON file located at `$profile:dzo/logz/config.json`.
 Changes require a server restart to take effect.
 
 ## Default Configuration

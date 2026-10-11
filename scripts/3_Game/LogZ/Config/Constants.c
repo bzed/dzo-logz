@@ -19,7 +19,9 @@ class LogZ_Constants
 	static const string SCHEMA_VERSION = "logz-v1beta"; // TODO upgrade on release
 
 	// Working directory
-	static const string WORK_DIR = "$profile:logz/";
+	static const string DZO_DIR = "$profile:dzo/";
+	static const string OLD_WORK_DIR = "$profile:logz/"; // before the dzo_logz rename
+	static const string WORK_DIR = DZO_DIR + "logz/";
 	static const string CONFIG_FILE = WORK_DIR + "config.json";
 
 	// Logs

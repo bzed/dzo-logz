@@ -82,10 +82,17 @@ class LogZ_Config
 	*/
 	protected void LoadConfigFile()
 	{
+		if (!FileExist(LogZ_Constants.DZO_DIR))
+			MakeDirectory(LogZ_Constants.DZO_DIR);
 		if (!FileExist(LogZ_Constants.WORK_DIR))
 			MakeDirectory(LogZ_Constants.WORK_DIR);
 
 		string cfgFile = LogZ_Constants.CONFIG_FILE;
+
+		// Migrate the config of the pre-rename location once
+		string oldCfg = LogZ_Constants.OLD_WORK_DIR + "config.json";
+		if (!FileExist(cfgFile) && FileExist(oldCfg))
+			CopyFile(oldCfg, cfgFile);
 		string error;
 
 		if (FileExist(cfgFile)) {

@@ -12,12 +12,15 @@ logz-specific part.
 ## 0. Identity
 
 - **Project:** LogZ — NDJSON structured logger for DayZ servers. Server-side
-  mod (`-servermod=@LogZ`), no client key required. Upstream:
+  mod (`-servermod=@dzo_logz`), no client key required. Upstream:
   <https://github.com/WoozyMasta/logz> (this checkout is a clone; commits here
   are by WoozyMasta upstream — do not rewrite upstream history).
 - **Licence:** GPL-3.0-or-later, copyright WoozyMasta. Every `.c` file starts
   with the SPDX header and `#ifdef SERVER` as the first code line —
   `tools/validate.sh` enforces both, plus ASCII-only sources.
+- **Name:** the fork is renamed `dzo_logz` (mod, addon prefix, PBOs, `@dzo_logz`, key `dzo_logz`) to
+  integrate into dzo. Config and logs live in `$profile:dzo/logz/` (old `$profile:logz/config.json` is copied once);
+  the `LOGZ` define and the `LogZ` script classes are deliberately unchanged. Workshop tag: `Server`.
 - **Status:** BETA. The log structure, config schema and internal API are
   subject to change without backward compatibility. The schema string is
   `logz-v1beta` (`Constants.c: SCHEMA_VERSION`).
@@ -30,7 +33,7 @@ scripts/3_Game/LogZ/    config, DTOs, logger core (Log, Level, Sink, Event)
 scripts/4_World/LogZ/   entity hooks (PlayerBase, Weapon_Base, CarScript, ...)
                         and WorldLogger
 scripts/5_Mission/LogZ/ MissionServer / ColletorLogZ
-expansion/              second addon logz_expansion.pbo: hooks for DayZ Expansion
+expansion/              second addon dzo_logz_expansion.pbo: hooks for DayZ Expansion
                         (BaseBuilding.c code locks, Territory.c, Structures.c)
 tools/                  validation, doc generation, formatting, build
 ```
@@ -41,7 +44,7 @@ mod's scripts compile first, and addon order comes from `CfgPatches requiredAddo
 addon requires only vanilla, so it compiles before Expansion ("marked as override, but there is no
 function with this name"), even though Expansion's `#define`s (set in its preload addons) are
 already visible. A modded 4_World class cannot move to 5_Mission either ("Unknown type"). So such
-hooks live in `expansion/`, a second addon in the same `@LogZ` folder whose `requiredAddons` name
+hooks live in `expansion/`, a second addon in the same `@dzo_logz` folder whose `requiredAddons` name
 the other mod's scripts addon, with every file wrapped in that part's own define
 (`#ifdef EXPANSIONMODBASEBUILDING`, `EXPANSIONMODAI`, ...). A missing required addon is only a
 warning in DayZ (`Addon '...' requires addon '...'`), the server boots and the guarded scripts compile
@@ -52,9 +55,9 @@ Expansion's lock RPC handlers need a PlayerIdentity; headless tests call them wi
 VM exception inside Expansion's code (it continues), so the `player` field is only proven with a client.
 
 **Test rule for anything Expansion-related (standing instruction):**
-1. Always test that logz loads and runs properly **without** Expansion: a run with only `@LogZ`
+1. Always test that logz loads and runs properly **without** Expansion: a run with only `@dzo_logz`
    (both PBOs) must show no script errors and the vanilla script module counts, with only the
-   harmless `Addon 'LogZ_Expansion_BaseBuilding' requires addon ...` warning.
+   harmless `Addon 'dzo_logz_Expansion_BaseBuilding' requires addon ...` warning.
 2. Test every Expansion change with the **appropriate modules loaded**: the hooks of a part
    (BaseBuilding, AI, ...) are verified with that part's scripts present (the bundle, and the
    standalone part plus its Core), and a part that is *not* loaded must still boot cleanly
@@ -102,24 +105,24 @@ The upstream `tools/build.sh` targets Windows AddonBuilder. On this Linux
 machine, build with dayz-dev-tools instead:
 
 `bash tools/build-linux.sh` runs the command below and writes
-`build/@LogZ/addons/logz.pbo` (git-ignored) — copy the `@LogZ` folder to the server.
+`build/@dzo_logz/addons/dzo_logz.pbo` (git-ignored) — copy the `@dzo_logz` folder to the server.
 The manual form:
 
 ```sh
 cd <repo>   # the logz checkout
-pbo -H prefix=logz <output>/logz.pbo -C . config.cpp scripts LICENSE
+pbo -H prefix=dzo_logz <output>/dzo_logz.pbo -C . config.cpp scripts LICENSE
 ```
 
-- **The `prefix=logz` header is required, and the files sit at the archive root.**
-  `config.cpp` registers script modules as `logz/scripts/3_game` etc., and the engine
-  resolves them through the PBO prefix (what AddonBuilder writes with `-prefix="logz"`).
+- **The `prefix=dzo_logz` header is required, and the files sit at the archive root.**
+  `config.cpp` registers script modules as `dzo_logz/scripts/3_game` etc., and the engine
+  resolves them through the PBO prefix (what AddonBuilder writes with `-prefix="dzo_logz"`).
   Verified on a local dedicated server 2026-09-23: packing the files under a `logz/`
   folder *without* the header makes the server read the mod's config (the `LOGZ` define
   appears) but load **none** of its scripts, silently — no error, the Game module stays
   at the vanilla 416 files / 1379 classes; with the header it loads 437 / 1418.
   Path case does not matter (a fully lowercased tree behaved the same as mixed case).
-- Install the result as `<servermod-dir>/@LogZ/addons/logz.pbo`, matching
-  upstream's build layout (`@logz/addons/logz.pbo`) and the `-servermod=@LogZ`
+- Install the result as `<servermod-dir>/@dzo_logz/addons/dzo_logz.pbo`, matching
+  upstream's build layout (`@logz/addons/logz.pbo`) and the `-servermod=@dzo_logz`
   launch parameter from the README.
 - `pbo` is provided by dayz-dev-tools, installed from the local checkout:
   `uv tool install <workspace>/dayz-dev-tools`. `unpbo --list` verifies the
@@ -143,9 +146,9 @@ rebuild needs no copy step:
 
 ```sh
 bash tools/build-linux.sh
-ln -sfn "$PWD/build/@LogZ" ~/workspace/dayz/testserver/@LogZ     # once
+ln -sfn "$PWD/build/@dzo_logz" ~/workspace/dayz/testserver/@dzo_logz     # once
 cd ~/workspace/dayz/testserver && ulimit -c 0 && timeout -k 15 60 ./DayZServer \
-    -config=serverDZ.cfg -profiles=profiles -servermod=@LogZ -port=2402 -nosplash -nopause -dologs
+    -config=serverDZ.cfg -profiles=profiles -servermod=@dzo_logz -port=2402 -nosplash -nopause -dologs
 ```
 
 - Mod paths (`-servermod=`, `-mod=`) must be **relative** to the server directory. An absolute
@@ -190,7 +193,7 @@ field name first.
 
 ## 4a. Server-side only — never call client-side functions
 
-logz runs on the dedicated server (`-servermod=@LogZ`, every file
+logz runs on the dedicated server (`-servermod=@dzo_logz`, every file
 `#ifdef SERVER`). **Never call or hook a client-side function.** Before
 hooking any vanilla method, verify in `../dayz-sources/scripts/` that it
 executes server-side:
