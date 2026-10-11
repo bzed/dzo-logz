@@ -108,3 +108,7 @@ deob*.sh
 
 # PBO build output (tools/build-linux.sh)
 build/
+
+# Signing key (private) and the Workshop uploader state
+secrets/
+*.biprivatekey

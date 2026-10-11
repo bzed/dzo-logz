@@ -13,11 +13,11 @@
 
 class CfgMods
 {
-	class LogZ_Expansion
+	class dzo_logz_Expansion
 	{
-		type = "mod";
-		dir = "logz_expansion";
-		name = "LogZ - DayZ Expansion hooks";
+		type = "servermod";
+		dir = "dzo_logz_expansion";
+		name = "dzo_logz - DayZ Expansion hooks";
 		credits = "WoozyMasta";
 		author = "WoozyMasta";
 		hideName = 1;
@@ -28,7 +28,7 @@ class CfgMods
 		{
 			class worldScriptModule
 			{
-				files[] = { "logz_expansion/scripts/4_world" };
+				files[] = { "dzo_logz_expansion/scripts/4_world" };
 			};
 		};
 	};
@@ -36,17 +36,17 @@ class CfgMods
 
 class CfgPatches
 {
-	class LogZ_Expansion_BaseBuilding
+	class dzo_logz_Expansion_BaseBuilding
 	{
 		requiredAddons[] = {
-			"LogZ",
+			"dzo_logz",
 			"DayZExpansion_BaseBuilding_Scripts",
 		};
 	};
-	class LogZ_Expansion_Core
+	class dzo_logz_Expansion_Core
 	{
 		requiredAddons[] = {
-			"LogZ",
+			"dzo_logz",
 			"DayZExpansion_Core_Scripts",
 		};
 	};

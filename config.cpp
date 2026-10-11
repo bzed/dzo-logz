@@ -6,11 +6,11 @@
 
 class CfgMods
 {
-	class LogZ
+	class dzo_logz
 	{
-		type = "mod";
-		dir = "logz";
-		name = "NDJSON Structure Logger for DayZ";
+		type = "servermod";
+		dir = "dzo_logz";
+		name = "dzo_logz";
 		version = "0.1.0";
 		credits = "WoozyMasta";
 		author = "WoozyMasta";
@@ -24,17 +24,17 @@ class CfgMods
 		{
 			class gameScriptModule
 			{
-				files[] = {"logz/scripts/3_game"};
+				files[] = {"dzo_logz/scripts/3_game"};
 			};
 
 			class worldScriptModule
 			{
-				files[] = { "logz/scripts/4_world" };
+				files[] = { "dzo_logz/scripts/4_world" };
 			};
 
 			class missionScriptModule
 			{
-				files[] = { "logz/scripts/5_mission" };
+				files[] = { "dzo_logz/scripts/5_mission" };
 			};
 		};
 	};
@@ -42,7 +42,7 @@ class CfgMods
 
 class CfgPatches
 {
-	class LogZ
+	class dzo_logz
 	{
 		requiredAddons[] = {
 			"DZ_Data",

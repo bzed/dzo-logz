@@ -1,0 +1,11 @@
+name = "dzo_logz";
+picture = "";
+logo = "";
+logoSmall = "";
+logoOver = "";
+tooltip = "Server-side NDJSON structured logging";
+overview = "Structured NDJSON event logging for DayZ servers, fork of LogZ by WoozyMasta for dzo (DayZ Server Operator). Servermod only, players download nothing.";
+action = "https://github.com/bzed/dzo-logz";
+author = "dzo";
+authorID = "";
+version = "0.1.0";

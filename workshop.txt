@@ -1,4 +1,6 @@
-[h1]LogZ - Structured Logging for DayZ[/h1]
+[h1]dzo_logz - Structured Logging for DayZ[/h1]
+
+[i]A fork of LogZ by WoozyMasta, renamed to integrate more closely into dzo - the [url=https://github.com/bzed/dayz-server-operator]DayZ Server Operator[/url]. Servermod only. Can be installed alongside the original LogZ.[/i]
 
 [b]Where to install:[/b] [u]server only[/u].
 Do [i]not[/i] install on clients - it does nothing on the client.
@@ -38,7 +40,7 @@ It focuses on server analytics and player behavior statistics rather than just e
 
 [h2]Quick install[/h2]
 [olist]
-[*]Add the mod to your DayZ server load order: [code]-servermod=@LogZ[/code]
+[*]Add the mod to your DayZ server load order: [code]-servermod=@dzo_logz[/code]
 [*]Start the server - log file appears at: [code].../profiles/logz.ndjson[/code]
 [*]Configure your log collector (Promtail, Filebeat, Vector) to tail this file
 [/olist]
@@ -70,4 +72,4 @@ Together they allow you to visualize not just [i]what[/i] happened, but how it i
 [hr][/hr]
 
 [h2]Source & docs[/h2]
-GitHub: [url=https://github.com/WoozyMasta/logz]WoozyMasta/logz[/url]
+GitHub: [url=https://github.com/bzed/dzo-logz]bzed/dzo-logz[/url] (fork of [url=https://github.com/WoozyMasta/logz]WoozyMasta/logz[/url])

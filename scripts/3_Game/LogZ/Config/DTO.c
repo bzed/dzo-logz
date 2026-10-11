@@ -133,7 +133,7 @@ class LogZ_ConfigDTO_Settings
 class LogZ_ConfigDTO_File
 {
 	// Log file name override (without extension).
-	// Default file path `$profile:logz/logs/logz_${instance_id}.ndjson`.
+	// Default file path `$profile:dzo/logz/logs/logz_${instance_id}.ndjson`.
 	string file_name;
 
 	// Enables append mode.
