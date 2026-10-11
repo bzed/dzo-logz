@@ -17,6 +17,18 @@ It focuses on server analytics and player behavior statistics rather than just e
 
 [hr][/hr]
 
+[h2]What dzo_logz adds[/h2]
+The fork keeps adding context and events so that what happened on a server can be reconstructed from the log alone - plain facts, no verdicts; what to make of them is up to your dashboards and tools.
+[list]
+[*]Combat context: every shot (with rounds left), every melee swing (hit or miss), hit zone, damage detail and the line of sight between attacker and hit point
+[*]Periodic player (movement, stamina, vitals) and vehicle snapshots
+[*]Session details: engine kick reason, login position flag, players who log out restrained or unconscious
+[*]Server-side oddities: inventory juncture timeouts, hit claims, gas zone creation and its creator
+[*]Optional DayZ Expansion events: code locks, base building and territories, teleports
+[/list]
+
+[hr][/hr]
+
 [h2]Who it’s for[/h2]
 [list]
 [*]Server owners who want to visualize player activity and combat in Grafana or Kibana

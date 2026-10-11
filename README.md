@@ -85,6 +85,32 @@ to study player activity and behavior.
    `$profile:dzo/logz/config.json`.
 1. Logs will be written to `$profile:dzo/logz/logs/`.
 
+## Added in dzo_logz: richer events for better tracking
+
+The fork extends LogZ with more context and more events, so that what
+happened on a server can be reconstructed afterwards from the log alone. These
+are plain facts about the game state, without any verdict: interpreting them
+is up to your dashboards, alerts and analysis tools (for example
+`logz-analyzer`).
+
+* **Combat context:** every shot (`weapon.fire`, with rounds left), every melee
+  swing (hit or miss), hit component and position, damage anatomy
+  (blood/shock, bleeding opened), and the line of sight between attacker and
+  hit point, so a hit can be put in its spatial context.
+* **Movement and state snapshots:** periodic player snapshots (movement,
+  stamina, vitals, damage-allowed flag) and vehicle snapshots.
+* **Session details:** the engine's kick reason on disconnect, the hive's
+  login-position flag, and server-side handling of players who log out
+  restrained or unconscious.
+* **Server-side oddities:** inventory juncture timeouts, hit claims and gas
+  zone creation including who created the zone, and the map tree or bush
+  nearest to a foliage claim.
+* **DayZ Expansion:** code locks (`code.lock`), base building and territories
+  (`base.building`) and teleports (`expansion.teleport`), in the optional
+  second addon. Entered codes are never logged.
+
+The log schema stays `logz-v1beta`. More events will follow as dzo needs them.
+
 ## Configuration
 
 Configuration is handled via a JSON file located at `$profile:dzo/logz/config.json`.
