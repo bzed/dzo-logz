@@ -187,6 +187,10 @@ Changes require a server restart to take effect.
 * **`throttling.rpc_audit_ms`** (`int`) = 1000 -
   Minimum interval in milliseconds between `rpc sender mismatch` lines per
   player.
+* **`throttling.code_lock_ms`** (`int`) = 250 -
+  Minimum interval in milliseconds between `code lock wrong code` lines per
+  lock. Dropped lines are counted in `suppressed` on the next line that is
+  logged.
 
 ### Thresholds
 
@@ -281,6 +285,6 @@ meaning and includes events added later.
 | `explosive` | **Z** | `33554432` | Explosive arming and detonation |
 | `weapon.fire` | **-** | `67108864` | Weapon fired a shot |
 | `inventory.failure` | **-** | `134217728` | Server rejected an inventory move |
-| `code.lock` | **-** | `268435456` | Code lock unlock/lock/code change of a mod lock, e.g. Expansion |
+| `code.lock` | **-** | `268435456` | Code lock guesses, unlock/lock/code changes of vanilla and mod locks (e.g. Expansion) |
 | `base.building` | **-** | `536870912` | Territory, placement, part build/dismantle/destroy and raid actions of a mod, e.g. Expansion |
 | `expansion.teleport` | **-** | `1073741824` | A player's position was set by Expansion_Teleport, e.g. Expansion spawn selection or a teleporter |
