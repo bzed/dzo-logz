@@ -82,6 +82,13 @@ and this project adheres to [Semantic Versioning][].
 
 ### Changed
 
+* Events are selected by name. `settings.events_mask: "names"` (the new default) uses the new
+  `settings.events` list of `event_type` names, applied in order: `"*"`, `"player.*"`, `"player.hit"`,
+  and `"-action.start"` to disable. Letter and numeric masks keep working for existing configs but reach
+  only the first 31 events; events added later need `"names"`. A config with `"-1"` (all events) is
+  rewritten on load to `"names"` with `["*"]`, which keeps its meaning. Do not downgrade logz after that
+  rewrite: an older build reads `"names"` as the letters N, A, M, E, S. The `event_type` strings in the
+  log lines are unchanged.
 * refactor string concatenation and loops increment to improve performance
 
 ## [0.2.0][] - 2025-12-17
