@@ -11,7 +11,8 @@
         A player modifier (vanilla ModifiersManager, server only) is a disease, an exposure, a drug or a
         heat stroke stage. Many of them change health, shock, water or energy by AddHealth/SetHealth, which
         produces no hit line: without the state a health drop has no visible cause. Modifiers that are
-        active on every player all the time (temperature, hunger, thirst, stamina, ...) are left out.
+        active on every player all the time (temperature, hunger, thirst, stamina, ...) are left out, and so is
+        MDF_UNCONSCIOUSNESS: every faint would add a start/end pair next to "player start/stop unconscious".
 */
 class LogZ_PlayerStates
 {
@@ -32,7 +33,7 @@ class LogZ_PlayerStates
 			eModifiers.MDF_AREAEXPOSURE, eModifiers.MDF_DROWNING, eModifiers.MDF_HEAVYMETAL1, eModifiers.MDF_HEAVYMETAL2,
 			eModifiers.MDF_HEAVYMETAL3, eModifiers.MDF_SANDSTORM_EXPOSURE_STATIC, eModifiers.MDF_SANDSTORM_EXPOSURE_DYNAMIC,
 			eModifiers.MDF_PARTICLES_BREATH, eModifiers.MDF_PARTICLES_EYES, eModifiers.MDF_HEAT_STROKE1,
-			eModifiers.MDF_HEAT_STROKE2, eModifiers.MDF_HEAT_STROKE3, eModifiers.MDF_HEAT_STROKE4, eModifiers.MDF_UNCONSCIOUSNESS,
+			eModifiers.MDF_HEAT_STROKE2, eModifiers.MDF_HEAT_STROKE3, eModifiers.MDF_HEAT_STROKE4,
 			eModifiers.MDF_MORPHINE, eModifiers.MDF_PAINKILLERS, eModifiers.MDF_EPINEPHRINE, eModifiers.MDF_ANTIBIOTICS,
 			eModifiers.MDF_CHARCOAL, eModifiers.MDF_CHELATION, eModifiers.MDF_SALINE, eModifiers.MDF_IMMUNITYBOOST,
 			eModifiers.MDF_DISINFECTION
