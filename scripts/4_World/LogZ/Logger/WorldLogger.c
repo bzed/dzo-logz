@@ -651,9 +651,12 @@ class LogZ_WorldLogger
 			if (LogZ_GameLogger.SerializeObject(target, json))
 				dto.Insert("target", json);
 
-			Object root = target.GetHierarchyRoot();
-			if (root && root != target && LogZ_GameLogger.SerializeObject(root, json))
-				dto.Insert("target_parent", json);
+			EntityAI targetEntity = EntityAI.Cast(target);
+			if (targetEntity) {
+				EntityAI root = targetEntity.GetHierarchyRoot();
+				if (root && root != targetEntity && LogZ_GameLogger.SerializeObject(root, json))
+					dto.Insert("target_parent", json);
+			}
 		}
 
 		if (player) {
