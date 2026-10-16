@@ -30,6 +30,8 @@ class LogZ_DTO_Movement
 	float heat_buffer;
 	float wet;
 	float toxicity;
+	float thermal_bias; // ThermalBiasHandler: 0..1, heat stroke stages start at 0, 0.4, 0.6, 0.85
+	ref array<string> states; // active health states (LogZ_PlayerStates): diseases, poisoning, heat stroke stage, drugs
 	vector velocity;
 	bool allow_damage; // Object.GetAllowDamage(): false = godmode, visible without the player acting
 
@@ -72,6 +74,12 @@ class LogZ_DTO_Movement
 		heat_buffer = player.GetStatHeatBuffer().Get();
 		wet = player.GetStatWet().Get();
 		toxicity = player.GetStatToxicity().Get();
+		ThermalBiasHandler thermal = player.GetThermalBiasHandler();
+		if (thermal)
+			thermal_bias = thermal.Get();
+
+		states = new array<string>();
+		LogZ_PlayerStates.Collect(player, states);
 		StaminaHandler handler = player.GetStaminaHandler();
 		if (handler)
 			stamina_cap = handler.GetStaminaCap();

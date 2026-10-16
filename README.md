@@ -98,7 +98,9 @@ is up to your dashboards, alerts and analysis tools (for example
   (blood/shock, bleeding opened), and the line of sight between attacker and
   hit point, so a hit can be put in its spatial context.
 * **Movement and state snapshots:** periodic player snapshots (movement,
-  stamina, vitals, damage-allowed flag) and vehicle snapshots.
+  stamina, vitals, damage-allowed flag, active health states such as heat stroke,
+  poisoning or disease) and vehicle snapshots. Health states also log when they
+  start and end.
 * **Session details:** the engine's kick reason on disconnect, the hive's
   login-position flag, and server-side handling of players who log out
   restrained or unconscious.

@@ -72,7 +72,7 @@ there before changing a hook; never edit or copy from that tree into a commit.
 
 - Every source file: SPDX header, then `#ifdef SERVER` as the first code line,
   ASCII only. Check with `bash tools/validate.sh` (see the caveat below).
-- **Prefer globals over accessor calls (DayZ 1.29 convention):** always use
+- **Prefer globals over accessor calls (DayZ 1.29 convention, still the rule on 1.30):** always use
   `g_Game`, never `GetGame()` — the global is a variable read, the accessor a
   native call on the hot path. The same applies to the other accessor/global
   pairs: `GetPluginManager()` → `g_Plugins`, `GetDispatcher()` → `g_Dispatcher`
@@ -119,7 +119,8 @@ pbo -H prefix=dzo_logz <output>/dzo_logz.pbo -C . config.cpp scripts LICENSE
   Verified on a local dedicated server 2026-09-23: packing the files under a `logz/`
   folder *without* the header makes the server read the mod's config (the `LOGZ` define
   appears) but load **none** of its scripts, silently — no error, the Game module stays
-  at the vanilla 416 files / 1379 classes; with the header it loads 437 / 1418.
+  at the vanilla file and class count (416 / 1379 on 1.29); with the header it loads 437 / 1418. Vanilla 1.30.164078
+  is Game 440 files / 1485 classes, World 2321 / 6183; this fork with its Expansion addon: 462 / 1525 and 2353 / 6218 (2026-10-16).
   Path case does not matter (a fully lowercased tree behaved the same as mixed case).
 - Install the result as `<servermod-dir>/@dzo_logz/addons/dzo_logz.pbo`, matching
   upstream's build layout (`@logz/addons/logz.pbo`) and the `-servermod=@dzo_logz`
