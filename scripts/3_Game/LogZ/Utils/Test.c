@@ -1,6 +1,7 @@
 /*
     SPDX-License-Identifier: GPL-3.0-or-later
     Copyright (c) 2025 WoozyMasta
+    Copyright (c) 2026 Bernd Zeimetz <bernd@bzed.de>
     Source: https://github.com/woozymasta/logz
 */
 
@@ -17,10 +18,10 @@ class LogZ_Test
 		LogZ_ConfigDTO_Settings settings = LogZ_Config.Get().settings;
 
 		LogZ_Level oldLevel = settings.level_enum;
-		int oldEvent = settings.events_mask_int;
+		array<bool> oldEvents = settings.events_enabled;
 
 		settings.level_enum = LogZ_Level.TRACE;
-		settings.events_mask_int = LogZ_Event.MAX;
+		settings.events_enabled = LogZ_Events.NewTable(true);
 
 		ref map<string, string> m = new map<string, string>();
 
@@ -59,8 +60,8 @@ class LogZ_Test
 		m.Insert("a", "[1,2,3]");
 		LogZ.Fatal("test mixed", LogZ_Event.EXPLOSIVE, m);
 
-		LogZ.Info("test wrong max event", LogZ_Event.MAX);
-		LogZ.Info("test wrong event", LogZ_Event.MAX + 1);
+		LogZ.Info("test wrong max event", LogZ_Event.COUNT);
+		LogZ.Info("test wrong event", LogZ_Event.COUNT + 1);
 
 		LogZ.Log("test off log", LogZ_Level.OFF, LogZ_Event.SYSTEM_GAME);
 		LogZ.Log("test wrong log negative", -1, LogZ_Event.SYSTEM_GAME);
@@ -75,7 +76,7 @@ class LogZ_Test
 		LogZ.Error(megaLine, LogZ_Event.SYSTEM_GAME);
 
 		settings.level_enum = oldLevel;
-		settings.events_mask_int = oldEvent;
+		settings.events_enabled = oldEvents;
 	}
 }
 #endif

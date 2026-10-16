@@ -13,7 +13,8 @@ Changes require a server restart to take effect.
   "settings": {
     "instance_id": "",
     "level": "info",
-    "events_mask": "ABCDEFGHIJKLMOPQSTUVWXYZ"
+    "events_mask": "names",
+    "events": ["*"]
   },
   "file": {
     "file_name": "",

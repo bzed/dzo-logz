@@ -1,37 +1,36 @@
 ## Event Filters
 
-Events allow you to precisely control what gets logged.
-Since logging every hit or step can impact disk I/O on high-pop servers,
-LogZ uses a **Bitmask** system.
+Events control what gets logged. Logging every hit or step costs disk I/O on
+high-pop servers, so each event can be switched off.
 
-You can configure the `EventsMask` in two ways:
+### Event names (default)
 
-### Using Letters
+Set `settings.events_mask` to `"names"` and list the events in
+`settings.events`, by the `event_type` name they have in the log lines.
+The list is applied in order and a later entry wins:
 
-This is the most user-friendly method. Simply combine
-the letters corresponding to the events you want.
+* `"*"` enables all events.
+* `"player.*"` enables every event of a namespace (`player.hit`, `player.kill`, ...).
+* `"player.hit"` enables one event.
+* A leading `-` disables instead: `"-action.start"`.
+* Names are case-insensitive and `_` counts as `.`, so `PLAYER_HIT` works too.
+  An entry that matches no event is reported in the script log and ignored.
 
-* **Case insensitive**: `abc` is the same as `ABC`.
-* **Format**: Just a string of letters.
-* **Example**: `settings.events_mask: "AFG"`
-  logs Server (A), Sessions (F), and Chat (G).
+* **Example**: `"events": ["*", "-action.start", "-entity.kill"]`
+  logs everything except action starts and item kills.
+* **Example**: `"events": ["system.*", "player.session", "player.chat"]`
+  logs only system lines, sessions and chat.
 
-### Using Integers
+### Legacy mask
 
-You can sum the decimal values of the desired events.
+Config files written before event names keep working with their
+`settings.events_mask` value: letters (`"AFG"`, case-insensitive, events 1 to 26)
+or a decimal sum of the legacy values (`33` = `system.game` + `player.session`;
+`0` disables all). A legacy mask covers only the first 31 events in the table;
+**events added later are never enabled by it**. Switch to `"names"` to use them.
 
-* **Example**: To log `SYSTEM_GAME` (1) and `PLAYER_SESSION` (32),
-  set value to `33`.
-* **Disable All**: Set to `0`.
-* **Enable All**: Set to `-1` or a very large number. This is the default.
-* **Events without a letter**: `WEAPON_FIRE` and `INVENTORY_FAILURE`
-  (bits 26 and 27) cannot be written as letters. Enable them with the
-  numeric form only (for example `-1`).
-* **Existing installs**: `config.json` keeps the value it was created with.
-  Older files hold the former letter default, which leaves the two new events
-  and `N`/`R` off; set `settings.events_mask` to `"-1"` to enable them.
+`"-1"` (or `2147483647`, all bits) means all events. LogZ rewrites such a file
+on load to `"events_mask": "names"` with `"events": ["*"]`, which keeps the
+meaning and includes events added later.
 
 ### Reference Table [Logger/Event.c](./scripts/3_Game/LogZ/Logger/Event.c)
-
-Use the letters or decimal values from the table below
-to build your configuration:

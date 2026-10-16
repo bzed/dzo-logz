@@ -265,8 +265,8 @@ The mod has built-in support for popular modifications:
   hooks compile to nothing (`#ifdef EXPANSIONMODBASEBUILDING`). Every code lock
   line also carries the territory of the lock (`territory_id`,
   `territory_owner_uid`, `territory_member`).
-  Base-building actions are logged as `BASE_BUILDING` events (`base.building`,
-  numeric mask only), each with the territory of the object and whether the
+  Base-building actions are logged as `BASE_BUILDING` events (`base.building`;
+  no letter in the legacy mask), each with the territory of the object and whether the
   acting player is a member of it (owner and members alike), and the tool in
   the player's hands: `territory created` (`had_territory`, `old_owner_uid`:
   Expansion never checks that the flag is the player's), `territory member
