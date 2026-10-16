@@ -17,14 +17,6 @@ modded class CodeLockComponent
 	protected int m_LogZ_LastWrongMs = -1000000;
 	protected int m_LogZ_Suppressed;
 
-	static string LogZ_Flag(bool value)
-	{
-		if (value)
-			return "1";
-
-		return "0";
-	}
-
 	/**
 	    \brief Write one code.lock line of a vanilla lock.
 	    \param stage Stage before the change (CodeLockStage).
@@ -40,7 +32,7 @@ modded class CodeLockComponent
 		fields.Insert("lock_kind", "vanilla");
 		fields.Insert("door_index", GetDoorIndex().ToString());
 		fields.Insert("stage", typename.EnumToString(CodeLockStage, stage));
-		fields.Insert("protection_active", LogZ_Flag(protectionActive));
+		fields.Insert("protection_active", LogZ_Utils.Flag(protectionActive));
 		fields.Insert("wrong_count", wrongCount.ToString());
 
 		if (extra) {
@@ -212,8 +204,8 @@ modded class DigitalCodeLock
 			player = PlayerBase.Cast(battery.GetHierarchyRootPlayer());
 
 		ref map<string, string> extra = new map<string, string>();
-		extra.Insert("was_locked", CodeLockComponent.LogZ_Flag(wasLocked));
-		extra.Insert("had_pin", CodeLockComponent.LogZ_Flag(hadPin));
+		extra.Insert("was_locked", LogZ_Utils.Flag(wasLocked));
+		extra.Insert("had_pin", LogZ_Utils.Flag(hadPin));
 		GetCodeLockComponent().LogZ_Line("code lock battery removed", LogZ_Level.WARN, player, m_LogZ_SnapStage, m_LogZ_SnapProtection, m_LogZ_SnapWrong, extra);
 	}
 
@@ -237,8 +229,8 @@ modded class DigitalCodeLock
 			return;
 
 		ref map<string, string> extra = new map<string, string>();
-		extra.Insert("was_locked", CodeLockComponent.LogZ_Flag(wasLocked));
-		extra.Insert("had_pin", CodeLockComponent.LogZ_Flag(hadPin));
+		extra.Insert("was_locked", LogZ_Utils.Flag(wasLocked));
+		extra.Insert("had_pin", LogZ_Utils.Flag(hadPin));
 		GetCodeLockComponent().LogZ_Line("code lock power lost", LogZ_Level.WARN, null, stage, protection, wrong, extra);
 	}
 }
