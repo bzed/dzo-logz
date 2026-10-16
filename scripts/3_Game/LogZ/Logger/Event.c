@@ -62,7 +62,7 @@ enum LogZ_Event {
 
 	WEAPON_FIRE = 27, // Weapon fired a shot
 	INVENTORY_FAILURE = 28, // Server rejected an inventory move
-	CODE_LOCK = 29, // Code lock unlock/lock/code change of a mod lock, e.g. Expansion
+	CODE_LOCK = 29, // Code lock guesses, unlock/lock/code changes of vanilla and mod locks (e.g. Expansion)
 	BASE_BUILDING = 30, // Territory, placement, part build/dismantle/destroy and raid actions of a mod, e.g. Expansion
 	EXPANSION_TELEPORT = 31, // A player's position was set by Expansion_Teleport, e.g. Expansion spawn selection or a teleporter
 

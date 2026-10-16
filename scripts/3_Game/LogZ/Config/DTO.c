@@ -305,6 +305,10 @@ class LogZ_ConfigDTO_Throttling
 	// Minimum interval in milliseconds between `rpc sender mismatch` lines per player.
 	int rpc_audit_ms = 1000;
 
+	// Minimum interval in milliseconds between `code lock wrong code` lines per lock.
+	// Dropped lines are counted in `suppressed` on the next line that is logged.
+	int code_lock_ms = 250;
+
 	/**
 	    \brief Normalizes configuration values within valid ranges.
 	*/
@@ -322,6 +326,7 @@ class LogZ_ConfigDTO_Throttling
 		juncture_timeout_ms = Math.Clamp(juncture_timeout_ms, 0, 60000);
 		sync_juncture_ms = Math.Clamp(sync_juncture_ms, 0, 60000);
 		rpc_audit_ms = Math.Clamp(rpc_audit_ms, 0, 60000);
+		code_lock_ms = Math.Clamp(code_lock_ms, 0, 60000);
 	}
 }
 

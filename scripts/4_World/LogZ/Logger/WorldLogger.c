@@ -628,6 +628,54 @@ class LogZ_WorldLogger
 	}
 
 	/**
+	    \brief Log one line about a target object and the player who acted on it (WP-20).
+	    \details
+	        Writes "target", "target_parent" (the hierarchy root when it is not the target), "player"
+	        and "distance" (only with both), then every key of extra.
+	    \param ev     Event type.
+	    \param msg    Message string.
+	    \param lvl    Log level.
+	    \param target Object the action was about (may be null).
+	    \param player Acting player (may be null).
+	    \param extra  Additional string fields, written as they are (a JSON-looking value is embedded as JSON).
+	*/
+	static void WithTargetLine(LogZ_Event ev, string msg, LogZ_Level lvl, Object target, PlayerBase player, map<string, string> extra = null)
+	{
+		if (!LogZ_Levels.IsEnabled(lvl) || !LogZ_Events.IsEnabled(ev))
+			return;
+
+		ref map<string, string> dto = new map<string, string>();
+		string json;
+
+		if (target) {
+			if (LogZ_GameLogger.SerializeObject(target, json))
+				dto.Insert("target", json);
+
+			EntityAI targetEntity = EntityAI.Cast(target);
+			if (targetEntity) {
+				EntityAI root = targetEntity.GetHierarchyRoot();
+				if (root && root != targetEntity && LogZ_GameLogger.SerializeObject(root, json))
+					dto.Insert("target_parent", json);
+			}
+		}
+
+		if (player) {
+			if (LogZ_GameLogger.SerializeObject(player, json, true))
+				dto.Insert("player", json);
+
+			if (target)
+				dto.Insert("distance", LogZ_Utils.Distance(target, player));
+		}
+
+		if (extra) {
+			foreach (string key, string value : extra)
+				dto.Insert(key, value);
+		}
+
+		LogZ.Log(msg, lvl, ev, dto);
+	}
+
+	/**
 	    \brief Log a session-forensics line for a player the server kills at logout or respawn (WP-7).
 	    \details
 	        Same payload as WithObject plus "unconscious" and "restrained" (1/0) and, when given,
