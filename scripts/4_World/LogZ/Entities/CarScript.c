@@ -171,5 +171,17 @@ modded class CarScript
 			    item, this, "detached item from car",
 			    LogZ_Level.INFO, LogZ_Event.INVENTORY_OUT, slot_name);
 	}
+
+	// * --- crash damage to the crew ---
+	// DamageCrew changes health and shock directly, so a rider's drop has no hit line of its own.
+	override void DamageCrew(float dmg)
+	{
+		LogZ_CrewDamage before = LogZ_CrewDamage.Take(this);
+
+		super.DamageCrew(dmg);
+
+		if (before)
+			before.Write(this, dmg);
+	}
 }
 #endif
