@@ -13,7 +13,8 @@ Changes require a server restart to take effect.
   "settings": {
     "instance_id": "",
     "level": "info",
-    "events_mask": "ABCDEFGHIJKLMOPQSTUVWXYZ"
+    "events_mask": "names",
+    "events": ["*"]
   },
   "file": {
     "file_name": "",
@@ -73,13 +74,17 @@ Changes require a server restart to take effect.
 * **`settings.level`** (`string`) = "info" -
   Minimum severity level for logging. Values: `trace`, `debug`, `info`,
   `warn`, `error`, `fatal`, `off`. Default is `info`.
-* **`settings.events_mask`** (`string`) = "-1" -
-  Event mask configuration. Can be a specific bitmask integer or a string of
-  characters representing event categories. Example: "ABKqz" or "-1" (for
-  all). Letters cover only the first 26 events; `WEAPON_FIRE`,
-  `INVENTORY_FAILURE`, `CODE_LOCK` and `BASE_BUILDING` have no letter and
-  are enabled through the numeric form only. Existing config files keep
-  their saved value: set "-1" there to enable the new events.
+* **`settings.events_mask`** (`string`) = "names" -
+  Which events are logged: `names` (the default) uses the `events` list
+  below. Legacy form, kept for existing config files: letters A..Z or a
+  decimal bitmask of the first 31 events (see the reference table). A legacy
+  value reaches no event added later. `-1` (all events) is rewritten to
+  `names` with `events: ["*"]` on load.
+* **`settings.events`** (`ref array<string>`) -
+  Events to log when `events_mask` is `names`, by their `event_type` name.
+  Applied in order, a later entry wins: `*` all events, `player.*` a
+  namespace, `player.hit` one event, a leading `-` disables. Example: ["*",
+  "-action.start"]. Empty while a legacy `events_mask` is set.
 * **`settings.disable_telemetry`** (`bool`) -
   Disable send minimal telemetry 10-20 minutes after server startup.
 
@@ -211,72 +216,71 @@ Changes require a server restart to take effect.
 
 ## Event Filters
 
-Events allow you to precisely control what gets logged.
-Since logging every hit or step can impact disk I/O on high-pop servers,
-LogZ uses a **Bitmask** system.
+Events control what gets logged. Logging every hit or step costs disk I/O on
+high-pop servers, so each event can be switched off.
 
-You can configure the `EventsMask` in two ways:
+### Event names (default)
 
-### Using Letters
+Set `settings.events_mask` to `"names"` and list the events in
+`settings.events`, by the `event_type` name they have in the log lines.
+The list is applied in order and a later entry wins:
 
-This is the most user-friendly method. Simply combine
-the letters corresponding to the events you want.
+* `"*"` enables all events.
+* `"player.*"` enables every event of a namespace (`player.hit`, `player.kill`, ...).
+* `"player.hit"` enables one event.
+* A leading `-` disables instead: `"-action.start"`.
+* Names are case-insensitive and `_` counts as `.`, so `PLAYER_HIT` works too.
+  An entry that matches no event is reported in the script log and ignored.
 
-* **Case insensitive**: `abc` is the same as `ABC`.
-* **Format**: Just a string of letters.
-* **Example**: `settings.events_mask: "AFG"`
-  logs Server (A), Sessions (F), and Chat (G).
+* **Example**: `"events": ["*", "-action.start", "-entity.kill"]`
+  logs everything except action starts and item kills.
+* **Example**: `"events": ["system.*", "player.session", "player.chat"]`
+  logs only system lines, sessions and chat.
 
-### Using Integers
+### Legacy mask
 
-You can sum the decimal values of the desired events.
+Config files written before event names keep working with their
+`settings.events_mask` value: letters (`"AFG"`, case-insensitive, events 1 to 26)
+or a decimal sum of the legacy values (`33` = `system.game` + `player.session`;
+`0` disables all). A legacy mask covers only the first 31 events in the table;
+**events added later are never enabled by it**. Switch to `"names"` to use them.
 
-* **Example**: To log `SYSTEM_GAME` (1) and `PLAYER_SESSION` (32),
-  set value to `33`.
-* **Disable All**: Set to `0`.
-* **Enable All**: Set to `-1` or a very large number. This is the default.
-* **Events without a letter**: `WEAPON_FIRE` and `INVENTORY_FAILURE`
-  (bits 26 and 27) cannot be written as letters. Enable them with the
-  numeric form only (for example `-1`).
-* **Existing installs**: `config.json` keeps the value it was created with.
-  Older files hold the former letter default, which leaves the two new events
-  and `N`/`R` off; set `settings.events_mask` to `"-1"` to enable them.
+`"-1"` (or `2147483647`, all bits) means all events. LogZ rewrites such a file
+on load to `"events_mask": "names"` with `"events": ["*"]`, which keeps the
+meaning and includes events added later.
 
 ### Reference Table [Logger/Event.c](./scripts/3_Game/LogZ/Logger/Event.c)
 
-Use the letters or decimal values from the table below
-to build your configuration:
-
-| Letter | Flag (Bit) | Decimal | Event Name | Description |
-| :---: | :---: | :---: | :--- | :--- |
-| **A** | `1<<0` | `1` | `SYSTEM_GAME` | 3_Game scope logs level |
-| **B** | `1<<1` | `2` | `SYSTEM_WORLD` | 4_World scope logs level |
-| **C** | `1<<2` | `4` | `SYSTEM_MISSION` | 5_Mission scope logs level |
-| **D** | `1<<3` | `8` | `ADMIN_ACTIVITY` | Some admin activity (COT/VPP/commands) |
-| **E** | `1<<4` | `16` | `PLAYER_ACTIVITY` | OnFire, unconscious, restrain, swim, fall, gesture, etc |
-| **F** | `1<<5` | `32` | `PLAYER_SESSION` | Connect, disconnect, respawn, select character |
-| **G** | `1<<6` | `64` | `PLAYER_CHAT` | Chat messages |
-| **H** | `1<<7` | `128` | `PLAYER_HIT` | Player received damage |
-| **I** | `1<<8` | `256` | `PLAYER_KILL` | Player died |
-| **J** | `1<<9` | `512` | `CREATURE_HIT` | Infected, Animal and eAI received damage |
-| **K** | `1<<10` | `1024` | `CREATURE_KILL` | Infected or Animal died |
-| **L** | `1<<11` | `2048` | `TRANSPORT_HIT` | Vehicle received damage |
-| **M** | `1<<12` | `4096` | `TRANSPORT_KILL` | Vehicle destroyed |
-| **N** | `1<<13` | `8192` | `BUILDING_HIT` | Building or base object damaged |
-| **O** | `1<<14` | `16384` | `BUILDING_KILL` | Building or base object destroyed |
-| **P** | `1<<15` | `32768` | `ENTITY_HIT` | Generic item damaged |
-| **Q** | `1<<16` | `65536` | `ENTITY_KILL` | Generic item destroyed |
-| **R** | `1<<17` | `131072` | `ACTION_START` | Action started |
-| **S** | `1<<18` | `262144` | `ACTION_END` | Action finished |
-| **T** | `1<<19` | `524288` | `EVENT_IN` | Enter dynamic event (contamination area) |
-| **U** | `1<<20` | `1048576` | `EVENT_OUT` | Leave dynamic event |
-| **V** | `1<<21` | `2097152` | `TRIGGER_IN` | Enter script trigger (contamination area + other triggers) |
-| **W** | `1<<22` | `4194304` | `TRIGGER_OUT` | Leave script trigger |
-| **X** | `1<<23` | `8388608` | `INVENTORY_IN` | Item taken/attached/cargo-in |
-| **Y** | `1<<24` | `16777216` | `INVENTORY_OUT` | Item dropped/detached/cargo-out |
-| **Z** | `1<<25` | `33554432` | `EXPLOSIVE` | Explosive arming and detonation |
-| **-** | `1<<26` | `67108864` | `WEAPON_FIRE` | Weapon fired a shot (no letter, numeric mask only) |
-| **-** | `1<<27` | `134217728` | `INVENTORY_FAILURE` | Server rejected an inventory move (no letter, numeric mask only) |
-| **-** | `1<<28` | `268435456` | `CODE_LOCK` | Code lock unlock/lock/code change of a mod lock, e.g. Expansion (no letter, numeric mask only) |
-| **-** | `1<<29` | `536870912` | `BASE_BUILDING` | Territory, placement, part build/dismantle/destroy and raid actions of a mod, e.g. Expansion (no letter, numeric mask only) |
-| **-** | `1<<30` | `1073741824` | `EXPANSION_TELEPORT` | A player's position was set by Expansion_Teleport, e.g. Expansion spawn selection or a teleporter (no letter, numeric mask only) |
+| Name (`settings.events`) | Legacy letter | Legacy decimal | Description |
+| :--- | :---: | :---: | :--- |
+| `system.game` | **A** | `1` | 3_Game scope logs level |
+| `system.world` | **B** | `2` | 4_World scope logs level |
+| `system.mission` | **C** | `4` | 5_Mission scope logs level |
+| `admin.activity` | **D** | `8` | Some admin activity (COT/VPP/commands) |
+| `player.activity` | **E** | `16` | OnFire, unconscious, restrain, swim, fall, gesture, etc |
+| `player.session` | **F** | `32` | Connect, disconnect, respawn, select character |
+| `player.chat` | **G** | `64` | Chat messages |
+| `player.hit` | **H** | `128` | Player received damage |
+| `player.kill` | **I** | `256` | Player died |
+| `creature.hit` | **J** | `512` | Infected, Animal and eAI received damage |
+| `creature.kill` | **K** | `1024` | Infected or Animal died |
+| `transport.hit` | **L** | `2048` | Vehicle received damage |
+| `transport.kill` | **M** | `4096` | Vehicle destroyed |
+| `building.hit` | **N** | `8192` | Building or base object damaged |
+| `building.kill` | **O** | `16384` | Building or base object destroyed |
+| `entity.hit` | **P** | `32768` | Generic item damaged |
+| `entity.kill` | **Q** | `65536` | Generic item destroyed |
+| `action.start` | **R** | `131072` | Action started |
+| `action.end` | **S** | `262144` | Action finished |
+| `event.in` | **T** | `524288` | Enter dynamic event (contamination area) |
+| `event.out` | **U** | `1048576` | Leave dynamic event |
+| `trigger.in` | **V** | `2097152` | Enter script trigger (contamination area + other triggers) |
+| `trigger.out` | **W** | `4194304` | Leave script trigger |
+| `inventory.in` | **X** | `8388608` | Item taken/attached/cargo-in |
+| `inventory.out` | **Y** | `16777216` | Item dropped/detached/cargo-out |
+| `explosive` | **Z** | `33554432` | Explosive arming and detonation |
+| `weapon.fire` | **-** | `67108864` | Weapon fired a shot |
+| `inventory.failure` | **-** | `134217728` | Server rejected an inventory move |
+| `code.lock` | **-** | `268435456` | Code lock unlock/lock/code change of a mod lock, e.g. Expansion |
+| `base.building` | **-** | `536870912` | Territory, placement, part build/dismantle/destroy and raid actions of a mod, e.g. Expansion |
+| `expansion.teleport` | **-** | `1073741824` | A player's position was set by Expansion_Teleport, e.g. Expansion spawn selection or a teleporter |

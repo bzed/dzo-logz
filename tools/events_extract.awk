@@ -7,36 +7,36 @@ function trim(s) {
 }
 
 BEGIN {
-  LOG2 = log(2)
-
-  print "| Letter | Flag (Bit) | Decimal | Event Name | Description |"
-  print "| :---: | :---: | :---: | :--- | :--- |"
+  print "| Name (`settings.events`) | Legacy letter | Legacy decimal | Description |"
+  print "| :--- | :---: | :---: | :--- |"
 }
 
-# Ищем строки вида: ИМЯ = ЦИФРЫ, // Комментарий
+# Lines like: NAME = N, // description
 /^[[:space:]]*[A-Z0-9_]+[[:space:]]*=[[:space:]]*[0-9]+,/ {
   name = $1
   val_str = $3
   sub(",", "", val_str)
   val = val_str + 0
 
-  if (val < 1 || name == "MAX")
+  if (val < 1)
     next
 
-  bit_idx = int((log(val) / LOG2) + 0.5)
+  event = tolower(name)
+  gsub("_", ".", event)
 
-  if (bit_idx < 0)
-    next
-
-  # Letters A-Z cover bits 0-25; higher bits are reachable only by the numeric mask.
+  # Event n is bit 1<<(n-1) of the legacy mask; letters A-Z cover events 1-26.
   letter = "-"
-  if (bit_idx <= 25)
-    letter = sprintf("%c", 65 + bit_idx)
+  decimal = "-"
+  if (val <= 26)
+    letter = sprintf("%c", 64 + val)
+  if (val <= 31)
+    decimal = sprintf("`%d`", 2 ^ (val - 1))
+
   desc = ""
   if (index($0, "//") > 0) {
     split($0, parts, "//")
     desc = trim(parts[2])
   }
 
-  printf "| **%s** | `1<<%d` | `%d` | `%s` | %s |\n", letter, bit_idx, val, name, desc
+  printf "| `%s` | **%s** | %s | %s |\n", event, letter, decimal, desc
 }

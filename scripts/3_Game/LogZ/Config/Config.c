@@ -103,9 +103,10 @@ class LogZ_Config
 
 			s_Config.Normalize();
 
-			// Version check anf migration
-			if (s_Config.version != LogZ_Constants.VERSION) {
+			// Version check and migration (also saves a rewritten legacy events_mask)
+			if (s_Config.version != LogZ_Constants.VERSION || s_Config.settings.events_migrated) {
 				s_Config.version = LogZ_Constants.VERSION;
+				s_Config.settings.events_migrated = false;
 
 				if (!JsonFileLoader<LogZ_ConfigDTO>.SaveFile(cfgFile, s_Config, error)) {
 					ErrorEx("LogZ: JSON Save Error: " + error, ErrorExSeverity.ERROR);
@@ -225,12 +226,13 @@ class LogZ_Config
 
 		ErrorEx(
 		    string.Format(
-		        "LogZ: loaded %1 (%2) build %3, log_level=%4, events_mask=0x%5, instance_id=%6",
+		        "LogZ: loaded %1 (%2) build %3, log_level=%4, events_mask=%5, events=%6, instance_id=%7",
 		        LogZ_Constants.VERSION,
 		        LogZ_Constants.COMMIT_SHA,
 		        LogZ_Constants.BUILD_DATE,
 		        LogZ_Levels.ToString(s_Config.settings.level_enum),
-		        s_Config.settings.events_mask_int,
+		        s_Config.settings.events_mask,
+		        LogZ_Events.Describe(s_Config.settings.events_enabled),
 		        s_Config.settings.instance_id_resolved),
 		    ErrorExSeverity.INFO);
 	}

@@ -73,13 +73,17 @@ class LogZ_ConfigDTO_Settings
 	// Default is `info`.
 	string level = "info";
 
-	// Event mask configuration.
-	// Can be a specific bitmask integer or a string of characters representing event categories.
-	// Example: "ABKqz" or "-1" (for all).
-	// Letters cover only the first 26 events; `WEAPON_FIRE`, `INVENTORY_FAILURE`, `CODE_LOCK`
-	// and `BASE_BUILDING` have no letter and are enabled through the numeric form only.
-	// Existing config files keep their saved value: set "-1" there to enable the new events.
-	string events_mask = "-1";
+	// Which events are logged: `names` (the default) uses the `events` list below.
+	// Legacy form, kept for existing config files: letters A..Z or a decimal bitmask of the
+	// first 31 events (see the reference table). A legacy value reaches no event added later.
+	// `-1` (all events) is rewritten to `names` with `events: ["*"]` on load.
+	string events_mask = "names";
+
+	// Events to log when `events_mask` is `names`, by their `event_type` name.
+	// Applied in order, a later entry wins: `*` all events, `player.*` a namespace,
+	// `player.hit` one event, a leading `-` disables. Example: ["*", "-action.start"].
+	// Empty while a legacy `events_mask` is set.
+	ref array<string> events;
 
 	// Disable send minimal telemetry 10-20 minutes after server startup.
 	bool disable_telemetry;
@@ -93,8 +97,19 @@ class LogZ_ConfigDTO_Settings
 	[NonSerialized()]
 	LogZ_Level level_enum;
 
+	// Enabled flag per LogZ_Event, built by Normalize().
 	[NonSerialized()]
-	int events_mask_int;
+	ref array<bool> events_enabled;
+
+	// Set by Normalize() when it rewrote a legacy all-events mask; the loader then saves the file.
+	[NonSerialized()]
+	bool events_migrated;
+
+	void LogZ_ConfigDTO_Settings()
+	{
+		events = new array<string>();
+		events.Insert("*");
+	}
 
 	/**
 	    \brief Normalizes configuration values within valid ranges.
@@ -115,18 +130,43 @@ class LogZ_ConfigDTO_Settings
 		// Convert string level to enum
 		level_enum = LogZ_Levels.FromString(level);
 
-		// Convert string mask to int
-		if (LogZ_Utils.HasAlpha(events_mask))
-			events_mask_int = LogZ_Events.FromString(events_mask);
-		else
-			events_mask_int = events_mask.ToInt();
+		NormalizeEvents();
+	}
 
-		if (events_mask_int == -1)
-			events_mask_int = LogZ_Event.MAX;
-		else if (events_mask_int <= LogZ_Event.NONE)
-			events_mask_int = LogZ_Event.NONE;
-		else if (events_mask_int >= LogZ_Event.MAX)
-			events_mask_int = LogZ_Event.MAX;
+	/**
+	    \brief Builds events_enabled from events_mask / events, rewriting a legacy "-1".
+	*/
+	protected void NormalizeEvents()
+	{
+		events_mask.TrimInPlace();
+		string mode = events_mask.Trim();
+		mode.ToLower();
+
+		if (mode != LogZ_Events.NAMES_MODE && LogZ_Events.LegacyMaskToInt(events_mask) == LogZ_Events.LEGACY_ALL) {
+			ErrorEx("LogZ: events_mask \"" + events_mask + "\" (all events) rewritten to \"names\" with events [\"*\"]", ErrorExSeverity.INFO);
+			events_mask = LogZ_Events.NAMES_MODE;
+			events = new array<string>();
+			events.Insert("*");
+			events_migrated = true;
+			mode = LogZ_Events.NAMES_MODE;
+		}
+
+		if (mode == LogZ_Events.NAMES_MODE) {
+			events_mask = LogZ_Events.NAMES_MODE;
+			if (!events)
+				events = new array<string>();
+
+			array<string> unknown = new array<string>();
+			events_enabled = LogZ_Events.FromNames(events, unknown);
+			foreach (string name : unknown)
+				ErrorEx("LogZ: settings.events: no event matches \"" + name + "\", ignored", ErrorExSeverity.INFO); // WARNING shows as a VM exception
+
+			return;
+		}
+
+		// Legacy mask: the list does not apply, keep it empty in the saved file
+		events = new array<string>();
+		events_enabled = LogZ_Events.FromLegacyMask(events_mask);
 	}
 }
 
