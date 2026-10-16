@@ -612,7 +612,7 @@ class LogZ_WorldLogger
 	        Wire event is SYSTEM_WORLD (no free enum bit) with msg "transport snapshot"; the
 	        LogZ_DTO_TransportState is the "object". The caller throttles and checks the driver.
 	*/
-	static void WithTransportSnapshot(CarScript car)
+	static void WithTransportSnapshot(Transport veh)
 	{
 		if (!LogZ_Levels.IsEnabled(LogZ_Level.INFO) || !LogZ_Events.IsEnabled(LogZ_Event.SYSTEM_WORLD))
 			return;
@@ -620,7 +620,7 @@ class LogZ_WorldLogger
 		ref map<string, string> dto = new map<string, string>();
 		string json;
 
-		LogZ_DTO_TransportState state = new LogZ_DTO_TransportState(car);
+		LogZ_DTO_TransportState state = new LogZ_DTO_TransportState(veh);
 		if (LogZ.GetSerializer().WriteToString(state, false, json))
 			dto.Insert("object", json);
 

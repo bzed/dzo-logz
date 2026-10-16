@@ -17,7 +17,7 @@ class LogZ_DTO_TransportSeat
 /**
     \brief Serializable periodic state of a transport (msg "transport snapshot").
     \details
-        Filled by CarScript.LogZ_Snapshot (WP-6). Extends the plain transport DTO, so the
+        Filled by CarScript.LogZ_Snapshot (WP-6) and MotorbikeScript.LogZ_Snapshot (WP-22). Extends the plain transport DTO, so the
         base fields (id, speed, pos, members...) stay identical to other transport events.
 */
 class LogZ_DTO_TransportState : LogZ_DTO_Transport
@@ -26,6 +26,7 @@ class LogZ_DTO_TransportState : LogZ_DTO_Transport
 	float rpm; // Car.EngineGetRPM()
 	int gear; // Car.GetCurrentGear()
 	bool engine_on;
+	bool fallen; // Motorbike.IsFallen(), bikes only
 
 	// Fluid levels as fractions of capacity (0..1)
 	float fuel;
@@ -51,6 +52,12 @@ class LogZ_DTO_TransportState : LogZ_DTO_Transport
 	*/
 	void FillState(Object obj)
 	{
+		MotorbikeScript bike;
+		if (Class.CastTo(bike, obj)) {
+			FillBike(bike);
+			return;
+		}
+
 		CarScript car;
 		if (!Class.CastTo(car, obj))
 			return;
@@ -81,6 +88,33 @@ class LogZ_DTO_TransportState : LogZ_DTO_Transport
 			string slot = car.GetDoorInvSlotNameFromSeatPos(i);
 			if (slot != "")
 				doors.Set(slot, car.GetCarDoorsState(slot));
+		}
+	}
+
+	/**
+	    \brief Populate motorbike telemetry and seated crew; oil, brake, coolant and doors stay empty.
+	*/
+	protected void FillBike(MotorbikeScript bike)
+	{
+		speedometer = bike.GetSpeedometer();
+		rpm = bike.EngineGetRPM();
+		gear = bike.GetCurrentGear();
+		engine_on = bike.EngineIsOn();
+		fallen = bike.IsFallen();
+		fuel = bike.GetFluidFraction(MotorbikeFluid.FUEL);
+
+		crew = new array<ref LogZ_DTO_TransportSeat>();
+		doors = new map<string, int>();
+
+		int crewSize = bike.CrewSize();
+		for (int i = 0; i < crewSize; ++i) {
+			Man man = Man.Cast(bike.CrewMember(i));
+			if (man) {
+				LogZ_DTO_TransportSeat seatDto = new LogZ_DTO_TransportSeat();
+				seatDto.seat = i;
+				seatDto.member = new LogZ_DTO_Man(man);
+				crew.Insert(seatDto);
+			}
 		}
 	}
 }
