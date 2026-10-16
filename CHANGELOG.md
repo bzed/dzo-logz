@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning][].
 
 ### Added
 
+* Health states. A player modifier (vanilla `ModifiersManager`, server only: diseases, poisoning, contamination and
+  area exposure, the four heat stroke stages, bleeding, burning, drowning, and drugs such as morphine and
+  epinephrine; the list is `LogZ_PlayerStates`) writes `player state started` / `player state ended`
+  (`PLAYER_ACTIVITY`) with the top-level `state` (eModifiers name without `MDF_`), `state_id`, `thermal_bias`
+  and `restored` when a persistent state came back at login. The periodic player snapshot gains `thermal_bias` and
+  `states` (the active ones) in `movement`. Many states change health, shock, water or energy by `AddHealth`,
+  which writes no hit line: before this a drop like that had no visible cause (nasdara 2026-10-15).
 * Hit line of sight and damage anatomy (WP-17, contract batch 3), on `LogZ_DTO_Damage` of every hit
   line: `damage_blood`, `damage_shock` (the other damage types of the hit; vanilla feeds the blood
   value to the bleeding roll) and `bleeding_added` (bleeding sources the hit opened, player victims

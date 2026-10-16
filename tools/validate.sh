@@ -23,7 +23,7 @@ while read -r file; do
     exit 1
   fi
 
-  # DayZ 1.29: prefer the g_Game global over the GetGame() accessor call
+  # DayZ 1.29+: prefer the g_Game global over the GetGame() accessor call
   if grep -n "GetGame()" "$file"; then
     echo "FAIL: use g_Game instead of GetGame(): $file"
     exit 1
