@@ -60,6 +60,17 @@ class LogZ_Utils
 	}
 
 	/**
+	    \brief A flag as the string "1" or "0" (the log convention for boolean fields).
+	*/
+	static string Flag(bool value)
+	{
+		if (value)
+			return "1";
+
+		return "0";
+	}
+
+	/**
 	    \brief Find player by exact identity name.
 	    \details Returns first matching Man or null.
 	*/
