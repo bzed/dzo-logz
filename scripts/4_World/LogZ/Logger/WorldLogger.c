@@ -562,6 +562,51 @@ class LogZ_WorldLogger
 	}
 
 	/**
+	    \brief Log that a player modifier started or ended (health states).
+	    \details
+	        Wire event is PLAYER_ACTIVITY, msg "player state started" / "player state ended", with the
+	        top-level "state" (LogZ_PlayerStates.Name), "state_id" (eModifiers), "thermal_bias" (heat stroke
+	        stages follow it) and "restored" when a persistent state came back at login. Only states
+	        listed in LogZ_PlayerStates, only for players that are selected (an eAI has no identity).
+	*/
+	static void WithPlayerState(PlayerBase player, int id, bool active, bool restored)
+	{
+		if (!player || !LogZ_PlayerStates.IsTracked(id))
+			return;
+
+		if (!LogZ_Levels.IsEnabled(LogZ_Level.INFO) || !LogZ_Events.IsEnabled(LogZ_Event.PLAYER_ACTIVITY))
+			return;
+
+		if (!LogZ_Config.IsLoaded() || !player.IsPlayerSelected())
+			return;
+
+		if (LogZ_Config.Get().filters.skip_ai_snapshots && !player.GetIdentity())
+			return;
+
+		ref map<string, string> dto = new map<string, string>();
+		string json;
+
+		if (LogZ_GameLogger.SerializeObject(player, json))
+			dto.Insert("object", json);
+
+		dto.Insert("state", LogZ_PlayerStates.Name(id));
+		dto.Insert("state_id", id.ToString());
+
+		ThermalBiasHandler thermal = player.GetThermalBiasHandler();
+		if (thermal)
+			dto.Insert("thermal_bias", thermal.Get().ToString());
+
+		if (restored)
+			dto.Insert("restored", "1");
+
+		string msg = "player state ended";
+		if (active)
+			msg = "player state started";
+
+		LogZ.Log(msg, LogZ_Level.INFO, LogZ_Event.PLAYER_ACTIVITY, dto);
+	}
+
+	/**
 	    \brief Log a periodic transport snapshot (WP-6).
 	    \details
 	        Wire event is SYSTEM_WORLD (no free enum bit) with msg "transport snapshot"; the
