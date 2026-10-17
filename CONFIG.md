@@ -85,8 +85,6 @@ Changes require a server restart to take effect.
   Applied in order, a later entry wins: `*` all events, `player.*` a
   namespace, `player.hit` one event, a leading `-` disables. Example: ["*",
   "-action.start"]. Empty while a legacy `events_mask` is set.
-* **`settings.disable_telemetry`** (`bool`) -
-  Disable send minimal telemetry 10-20 minutes after server startup.
 
 ### File
 

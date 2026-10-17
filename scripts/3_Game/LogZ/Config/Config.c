@@ -16,7 +16,6 @@ class LogZ_Config
 	protected static ref LogZ_Config s_Instance; // singleton instance
 	protected static ref LogZ_ConfigDTO s_Config; // singleton state
 	protected static bool s_Loaded;
-	protected static bool s_TelemetrySend;
 
 	/**
 	    \brief Retrieves the singleton configuration instance.
@@ -216,12 +215,6 @@ class LogZ_Config
 
 #ifdef DIAG
 		DebugConfig();
-#else
-		if (!s_Config.settings.disable_telemetry && !s_TelemetrySend) {
-			s_TelemetrySend = true;
-			int delay = Math.RandomInt(LogZ_Constants.TELEMETRY_DELAY, LogZ_Constants.TELEMETRY_DELAY * 2);
-			g_Game.GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(SendTelemetry, delay, false);
-		}
 #endif
 
 		ErrorEx(
@@ -235,35 +228,6 @@ class LogZ_Config
 		        LogZ_Events.Describe(s_Config.settings.events_enabled),
 		        s_Config.settings.instance_id_resolved),
 		    ErrorExSeverity.INFO);
-	}
-
-	/**
-	    \brief Telemetry sender
-	*/
-	protected void SendTelemetry()
-	{
-		RestApi api = GetRestApi();
-		if (!api)
-			api = CreateRestApi();
-		if (!api) {
-			s_TelemetrySend = false;
-			return;
-		}
-
-		RestContext ctx = api.GetRestContext(LogZ_Constants.TELEMETRY_URL);
-		if (!ctx) {
-			s_TelemetrySend = false;
-			return;
-		}
-
-		string body = string.Format(
-		                  "{\"application\":\"%1\",\"version\":\"%2\",\"type\":\"steam\",\"port\":%3}",
-		                  LogZ_Constants.NAME,
-		                  LogZ_Constants.VERSION,
-		                  g_Game.ServerConfigGetInt("steamQueryPort"));
-
-		ctx.SetHeader("application/json");
-		ctx.POST(null, "/api/telemetry", body);
 	}
 
 	/**
