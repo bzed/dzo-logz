@@ -253,19 +253,19 @@ class LogZ
 			return;
 
 		s_MetricLogTime = new MetricZ_MetricFloat(
-		    "logz_processing_seconds_total",
+		    "logz_processing_seconds",
 		    "Total cumulative time in seconds spent collecting and writing logs",
 		    MetricZ_MetricType.COUNTER);
 		s_MetricsRegistry.Insert(s_MetricLogTime);
 
 		m_MetricFlushes = new MetricZ_MetricInt(
-		    "logz_disk_flushes_total",
+		    "logz_disk_flushes",
 		    "Total number of buffer flushes to disk",
 		    MetricZ_MetricType.COUNTER);
 		s_MetricsRegistry.Insert(m_MetricFlushes);
 
 		m_MetricBytes = new MetricZ_MetricInt(
-		    "logz_disk_written_bytes_total",
+		    "logz_disk_written_bytes",
 		    "Total size of logs written to disk in bytes",
 		    MetricZ_MetricType.COUNTER);
 		s_MetricsRegistry.Insert(m_MetricBytes);

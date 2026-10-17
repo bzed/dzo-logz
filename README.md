@@ -1,7 +1,7 @@
 # dzo_logz
 
 <!-- markdownlint-disable-next-line MD033 -->
-<img src="logo.png" alt="MetricZ" align="right" width="300">
+<img src="workshop/preview-square.png" alt="dzo_logz" align="right" width="300">
 
 LogZ is a server-side modification for DayZ that implements structured
 logging in NDJSON (Newline Delimited JSON) format.
@@ -83,7 +83,8 @@ to study player activity and behavior.
 1. Start the server.
 1. The configuration file will be automatically created at
    `$profile:dzo/logz/config.json`.
-1. Logs will be written to `$profile:dzo/logz/logs/`.
+1. Logs will be written to `$profile:dzo/logz/logs/`
+   (`logz_<instance_id>.ndjson` by default).
 
 ## Added in dzo_logz: richer events for better tracking
 
@@ -107,9 +108,17 @@ is up to your dashboards, alerts and analysis tools (for example
 * **Server-side oddities:** inventory juncture timeouts, hit claims and gas
   zone creation including who created the zone, and the map tree or bush
   nearest to a foliage claim.
+* **Base building and locks:** vanilla code lock guesses and outcomes and
+  combination lock unlocks (`code.lock`), and the outcome of construction
+  parts on bases and houses (`base.building`). Entered codes are never logged.
+* **Vehicles:** motorbikes are logged like cars, and crash damage to the crew
+  of a vehicle is logged with each member's vitals before and after.
 * **DayZ Expansion:** code locks (`code.lock`), base building and territories
   (`base.building`) and teleports (`expansion.teleport`), in the optional
   second addon. Entered codes are never logged.
+* **No telemetry:** unlike upstream, the mod makes no outbound request.
+  Player-controlled strings (names, ammo and surface types) are sanitised so
+  they cannot forge log lines, and Steam ids are always written as strings.
 
 The log schema stays `logz-v1beta`. More events will follow as dzo needs them.
 
@@ -187,7 +196,7 @@ scrape_configs:
           - localhost
         labels:
           job: dayz_logz
-          __path__: .../dayz-server/profiles/logz.ndjson
+          __path__: .../dayz-server/profiles/dzo/logz/logs/logz_*.ndjson
     pipeline_stages:
       - json:
           expressions:
@@ -211,7 +220,7 @@ scrape_configs:
 ```ini
 [INPUT]
   Name     tail
-  Path     .../dayz-server/profiles/logz.ndjson
+  Path     .../dayz-server/profiles/dzo/logz/logs/logz_*.ndjson
   Parser   json
   Tag      dayz.logz
 
