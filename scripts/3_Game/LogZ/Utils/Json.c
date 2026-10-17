@@ -45,6 +45,39 @@ class LogZ_Json
 	}
 
 	/**
+	    \brief Make a player-supplied display string safe for a quoted log value.
+	    \details
+	        Names (Steam name, territory name, ...) and client-sent ids keep their characters, but
+	        control characters are replaced by a space (Escape() lets them through when the string
+	        has no other special, and a raw control character invalidates the JSON line) and the
+	        result is cut at maxLen characters. Log() quotes such values, see the "_uid" and "_name"
+	        keys there.
+	    \param input  Untrusted string.
+	    \param maxLen Maximum number of characters kept.
+	*/
+	static string Text(string input, int maxLen = 128)
+	{
+		if (!input || input == string.Empty)
+			return "";
+
+		string result = "";
+		int n = input.LengthUtf8();
+		if (n > maxLen)
+			n = maxLen;
+
+		for (int i = 0; i < n; ++i) {
+			string chars = input.SubstringUtf8(i, 1);
+			int c = chars.ToAscii();
+			if (c >= 0 && (c < 32 || c == 127))
+				result += " ";
+			else
+				result += chars;
+		}
+
+		return result;
+	}
+
+	/**
 	    \brief Reduce an attacker-supplied string to a plain identifier.
 	    \details
 	        Hit claims carry strings the client chose (surface, ammo type). Escape() lets control
