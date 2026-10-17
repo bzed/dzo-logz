@@ -95,11 +95,12 @@ class LogZ
 				if (key == string.Empty || value == string.Empty)
 					continue;
 
+				// "steam_id" (WithDisconnect's top-level fallback) is a Steam id too.
 				// Keys ending "_uid" (Steam ids: 17 digits, above 2^53, a JSON parser reading them as
 				// numbers would round them) and "_name" (player-chosen names) are text: always quoted,
 				// never taken for raw JSON, control characters removed. Raw JSON only comes from the
 				// serializers, so a name like {"a":1} must not be able to forge fields.
-				bool isText = key.Length() > 4 && (key.Substring(key.Length() - 4, 4) == "_uid" || key.Substring(key.Length() - 5, 5) == "_name");
+				bool isText = key == "steam_id" || key.Length() > 4 && (key.Substring(key.Length() - 4, 4) == "_uid" || key.Substring(key.Length() - 5, 5) == "_name");
 				if (isText)
 					value = LogZ_Json.Text(value);
 
