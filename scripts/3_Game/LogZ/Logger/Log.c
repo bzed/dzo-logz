@@ -95,11 +95,15 @@ class LogZ
 				if (key == string.Empty || value == string.Empty)
 					continue;
 
-				// ids in keys ending "_uid" (Steam ids: 17 digits, above 2^53) stay strings, a JSON
-				// parser reading them as numbers would round them
-				bool isUid = key.Length() > 4 && key.Substring(key.Length() - 4, 4) == "_uid";
+				// Keys ending "_uid" (Steam ids: 17 digits, above 2^53, a JSON parser reading them as
+				// numbers would round them) and "_name" (player-chosen names) are text: always quoted,
+				// never taken for raw JSON, control characters removed. Raw JSON only comes from the
+				// serializers, so a name like {"a":1} must not be able to forge fields.
+				bool isText = key.Length() > 4 && (key.Substring(key.Length() - 4, 4) == "_uid" || key.Substring(key.Length() - 5, 5) == "_name");
+				if (isText)
+					value = LogZ_Json.Text(value);
 
-				if (!isUid && LogZ_Json.IsValue(value))
+				if (!isText && LogZ_Json.IsValue(value))
 					// ! only append long json body, because string.Format cant hold long lines
 					result += string.Format(",\"%1\":", LogZ_Json.Escape(key)) + value;
 				else
