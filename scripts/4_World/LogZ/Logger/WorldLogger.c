@@ -260,11 +260,12 @@ class LogZ_WorldLogger
 			from = feet + Vector(0, eye, 0);
 		}
 
-		vector to = victim.ModelToWorld(modelPos);
+		vector to = HitWorldPos(victim, modelPos);
 		if (vector.DistanceSq(from, to) < 0.01)
 			return;
 
 		dto.los_from = from;
+		dto.los_to = to;
 
 		// RaycastRV reports only the nearest contact, and the nearest is usually the attacker's own
 		// body or rifle at the ray origin. Whatever is not cover (the attacker and their gear, the
@@ -307,6 +308,26 @@ class LogZ_WorldLogger
 		}
 
 		dto.los = "clear";
+	}
+
+	/**
+	    \brief World position of a hit from the EEHitBy modelPos argument.
+	    \details
+	        The engine is not consistent about the space of modelPos: a melee hit on a zombie
+	        arrives in model space (about 0.2 1.2 0), but a firearm hit on a player arrives already in
+	        world space (observed on a live server 2026-10-17, the victim's own coordinates).
+	        ModelToWorld on a world position lands thousands of metres away. Both readings are
+	        tried and the one that lands nearer the victim wins; a model-space offset is metres
+	        from the origin, so the two never tie for a victim away from the map corner.
+	*/
+	protected static vector HitWorldPos(Object victim, vector modelPos)
+	{
+		vector victimPos = victim.GetPosition();
+		vector fromModel = victim.ModelToWorld(modelPos);
+		if (vector.DistanceSq(modelPos, victimPos) < vector.DistanceSq(fromModel, victimPos))
+			return modelPos;
+
+		return fromModel;
 	}
 
 	/**
