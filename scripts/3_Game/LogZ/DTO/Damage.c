@@ -19,7 +19,7 @@ class LogZ_DTO_Damage
 	// Hit forensics from EEHitBy (WP-2). component == -1 means "not captured"
 	// and model_pos / speed_coef must be ignored.
 	int component = -1; // hit component index
-	vector model_pos; // hit position in model space
+	vector model_pos; // EEHitBy modelPos as received: model space for melee, world space for firearm hits on players
 	float speed_coef = -1; // projectile speed damage coefficient
 
 	// Shot anatomy (WP-17, contract batch 3). Defaults mean "not captured": an old line, a victim
@@ -32,11 +32,14 @@ class LogZ_DTO_Damage
 	// FIRE_ARM/CLOSE_COMBAT hits on a player, zombie or animal (filters.hit_los).
 	// "" - not captured, "skipped" - eligible but not traceable (no component or bone),
 	// "clear" - nothing but the victim and the attacker's own gear on the ray,
-	// "blocked" - los_contact / los_object name what stopped it. los_from is the ray origin.
+	// "blocked" - los_contact / los_object name what stopped it. los_from is the ray origin,
+	// los_to its target: the hit point in world space (absent on lines older than the fix of
+	// 2026-10-17, whose ray was aimed at a wrong point whenever model_pos was a world position).
 	string los;
 	vector los_contact;
 	string los_object; // type of the first blocking object, empty for terrain
 	vector los_from;
+	vector los_to;
 
 	/**
 	    \brief Construct DTO from TotalDamageResult, type and zone.
