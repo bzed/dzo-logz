@@ -85,9 +85,6 @@ class LogZ_ConfigDTO_Settings
 	// Empty while a legacy `events_mask` is set.
 	ref array<string> events;
 
-	// Disable send minimal telemetry 10-20 minutes after server startup.
-	bool disable_telemetry;
-
 	[NonSerialized()]
 	string instance_id_resolved;
 

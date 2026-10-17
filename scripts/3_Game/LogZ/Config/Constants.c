@@ -30,9 +30,5 @@ class LogZ_Constants
 
 	// Legacy files support
 	static const string LEGACY_LOG_FILE = "$profile:logz.ndjson";
-
-	// Telemetry
-	static const string TELEMETRY_URL = "https://zenit.woozymasta.ru";
-	static const int TELEMETRY_DELAY = 600000; // 10-20 min
 }
 #endif
