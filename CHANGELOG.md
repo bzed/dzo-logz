@@ -17,6 +17,16 @@ and this project adheres to [Semantic Versioning][].
 
 ### Added
 
+* Vanilla code locks (`code.lock`): guesses and outcomes (`CodeLockComponent.CheckCodeRequest`, the interact
+  and reset actions, digital code lock battery and power events; WP-20, throttled) and combination lock
+  unlocks with the side, inside or outside (WP-24)
+* Construction part outcomes on bases and houses (`base.building`, source vanilla; WP-21)
+* Motorbikes are logged as transports like cars (hit, kill, cargo, attach, snapshot; WP-22), and the transport
+  snapshot gains `fallen`
+* `transport crew damage` line (`transport.hit`) with the vitals of each seated crew member before and
+  after a crash (WP-23)
+* Every melee swing, hit or miss (WP-18), and `plant_m` on foliage claims, the map tree or bush nearest the
+  claim point
 * Health states. A player modifier (vanilla `ModifiersManager`, server only: diseases, poisoning, contamination and
   area exposure, the four heat stroke stages, bleeding, burning, drowning, and drugs such as morphine and
   epinephrine; the list is `LogZ_PlayerStates`) writes `player state started` / `player state ended`
@@ -41,11 +51,11 @@ and this project adheres to [Semantic Versioning][].
   `pos`. `Expansion_Teleport` itself only sets the position with no logging of
   its own, so this is the only way to tell a legitimate Expansion-driven jump
   apart from a real position exploit (WP-15). Compiled only when Expansion
-  Core is loaded (`EXPANSIONMODCORE`), in the same `logz_expansion.pbo`
+  Core is loaded (`EXPANSIONMODCORE`), in the same `dzo_logz_expansion.pbo`
 * `CODE_LOCK` event (`code.lock`, numeric mask only) for DayZ Expansion
   BaseBuilding code locks: wrong code, unlocked, code set, code changed (with
   `was_locked`, `known_user`), locked; codes are never logged. Shipped as a
-  second addon `logz_expansion.pbo` that is inert without Expansion
+  second addon `dzo_logz_expansion.pbo` that is inert without Expansion
 * `BASE_BUILDING` event (`base.building`, numeric mask only) for DayZ Expansion
   BaseBuilding: territory create/delete/invite/join/kick/promote/demote/leave,
   object placement (with the distance to the player), base part
@@ -82,6 +92,15 @@ and this project adheres to [Semantic Versioning][].
 
 ### Changed
 
+* The fork is renamed `dzo_logz`: mod, addon prefix, PBOs, `@dzo_logz` and signing key. Configuration and logs
+  live in `$profile:dzo/logz/` (an existing `$profile:logz/config.json` is copied once). The `LOGZ` define and
+  the `LogZ` script classes are unchanged
+* Player-controlled strings can no longer forge log lines: extra values whose key ends in `_name` are always
+  quoted text (control characters replaced, 128 characters at most), as `_uid` values already were
+* The counters `logz_processing_seconds`, `logz_disk_flushes` and `logz_disk_written_bytes` no longer carry `_total`
+  in their own name, which MetricZ appends: they were exported as `..._total_total`, now `dayz_metricz_logz_processing_seconds_total`,
+  `..._disk_flushes_total` and `..._disk_written_bytes_total`. Update dashboards and alerts
+* `steam_id` on disconnect lines is a string (17-digit ids exceed 2^53)
 * Events are selected by name. `settings.events_mask: "names"` (the new default) uses the new
   `settings.events` list of `event_type` names, applied in order: `"*"`, `"player.*"`, `"player.hit"`,
   and `"-action.start"` to disable. Letter and numeric masks keep working for existing configs but reach
@@ -91,6 +110,10 @@ and this project adheres to [Semantic Versioning][].
   log lines are unchanged.
 * refactor string concatenation and loops increment to improve performance
 
+### Removed
+
+* Telemetry: `SendTelemetry` and the `disable_telemetry` option are gone; the mod makes no outbound request
+
 ## [0.2.0][] - 2025-12-17
 
 ### Added
@@ -98,9 +121,9 @@ and this project adheres to [Semantic Versioning][].
 * buffered file writing system; logs are now accumulated in memory and
   flushed to disk based on size or time interval to reduce disk I/O overhead
 * `buffer_size` and `flush_interval` options to control the buffering behavior
-* metric **`dayz_metricz_logz_disk_flushes_total_total`** (`COUNTER`) —
+* metric **`dayz_metricz_logz_disk_flushes_total`** (`COUNTER`) —
   Total number of buffer flushes to disk
-* metric **`dayz_metricz_logz_disk_written_bytes_total_total`** (`COUNTER`) —
+* metric **`dayz_metricz_logz_disk_written_bytes_total`** (`COUNTER`) —
   Total size of logs written to disk in bytes
 * new options `settings.instance_id` and `settings.host_name` for overriding
   autodetected values

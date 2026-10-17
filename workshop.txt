@@ -24,6 +24,8 @@ The fork keeps adding context and events so that what happened on a server can b
 [*]Periodic player (movement, stamina, vitals) and vehicle snapshots
 [*]Session details: engine kick reason, login position flag, players who log out restrained or unconscious
 [*]Server-side oddities: inventory juncture timeouts, hit claims, gas zone creation and its creator
+[*]Vanilla code lock guesses, combination lock unlocks, construction part outcomes, motorbikes and crew crash damage
+[*]No telemetry: the mod makes no outbound request
 [*]Optional DayZ Expansion events: code locks, base building and territories, teleports
 [/list]
 
@@ -53,7 +55,7 @@ The fork keeps adding context and events so that what happened on a server can b
 [h2]Quick install[/h2]
 [olist]
 [*]Add the mod to your DayZ server load order: [code]-servermod=@dzo_logz[/code]
-[*]Start the server - log file appears at: [code].../profiles/logz.ndjson[/code]
+[*]Start the server - log file appears at: [code].../profiles/dzo/logz/logs/logz_<instance_id>.ndjson[/code]
 [*]Configure your log collector (Promtail, Filebeat, Vector) to tail this file
 [/olist]
 
