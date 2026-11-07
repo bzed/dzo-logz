@@ -19,6 +19,7 @@ class LogZ_ConfigDTO
 		throttling = new LogZ_ConfigDTO_Throttling();
 		thresholds = new LogZ_ConfigDTO_Thresholds();
 		geo = new LogZ_ConfigDTO_Geo();
+		quiet_zones = new array<ref LogZ_ConfigDTO_QuietZone>();
 	}
 
 	// Internal configuration version. **Do not modify**.
@@ -42,6 +43,12 @@ class LogZ_ConfigDTO
 	// Geographic coordinate settings.
 	ref LogZ_ConfigDTO_Geo geo;
 
+	// Spheres in which almost all event logging is switched off (endgame fights, where the volume
+	// of shots, hits and explosions causes server lag). Empty by default: nothing is muted.
+	// Inside a zone only player kills/deaths, connects/disconnects, chat, admin lines and the
+	// `zone.in` / `zone.out` events of the zone are still written.
+	ref array<ref LogZ_ConfigDTO_QuietZone> quiet_zones;
+
 	/**
 	    \brief Normalizes configuration values within valid ranges.
 	*/
@@ -53,6 +60,16 @@ class LogZ_ConfigDTO
 		throttling.Normalize();
 		thresholds.Normalize();
 		geo.Normalize();
+
+		if (!quiet_zones)
+			quiet_zones = new array<ref LogZ_ConfigDTO_QuietZone>();
+
+		for (int i = quiet_zones.Count() - 1; i >= 0; --i) {
+			if (!quiet_zones[i])
+				quiet_zones.Remove(i);
+			else
+				quiet_zones[i].Normalize();
+		}
 	}
 }
 
@@ -391,6 +408,41 @@ class LogZ_ConfigDTO_Geo
 			world_name.TrimInPlace();
 			world_name.ToLower();
 		}
+	}
+}
+
+class LogZ_ConfigDTO_QuietZone
+{
+	// Zone name, written on the `zone.in` / `zone.out` lines.
+	string name = "quiet";
+
+	// Centre of the sphere in world coordinates. `y` is the height, so the zone is a globe,
+	// not a cylinder: set it to the ground height at the centre.
+	float x;
+	float y;
+	float z;
+
+	// Radius in metres. 0 or less disables the zone.
+	float radius = 300;
+
+	[NonSerialized()]
+	float radius_sq;
+
+	[NonSerialized()]
+	vector centre;
+
+	/**
+	    \brief Normalizes configuration values within valid ranges.
+	*/
+	void Normalize()
+	{
+		name.TrimInPlace();
+		if (name == string.Empty)
+			name = "quiet";
+
+		radius = Math.Clamp(radius, 0, 100000);
+		radius_sq = radius * radius;
+		centre = Vector(x, y, z);
 	}
 }
 #endif

@@ -13,6 +13,8 @@ modded class PlayerBase
 	protected int m_LogZ_LastSnapshotTime;
 	protected string m_LogZ_SteamId;
 	protected string m_LogZ_PlayerName;
+	protected int m_LogZ_LastZoneCheck;
+	protected string m_LogZ_Zone; // quiet zone the player is in, empty outside
 
 	bool LogZ_ShouldLogged()
 	{
@@ -252,6 +254,7 @@ modded class PlayerBase
 		super.OnDisconnect();
 
 		m_LogZ_InitDone = false;
+		LogZ_ZoneLeave("left quiet zone (disconnect)");
 		LogZ_GameLogger.WithDisconnect(this, "player disconnected", kickReason, m_LogZ_SteamId, m_LogZ_PlayerName);
 	}
 
@@ -263,6 +266,46 @@ modded class PlayerBase
 	{
 		super.OnScheduledTick(deltaTime);
 		LogZ_Snapshot();
+		LogZ_ZoneCheck();
+	}
+
+	// * --- quiet zones ---
+	// Position check about every LogZ_ZONE_CHECK_MS per real player, so zone.in / zone.out are
+	// not exact to the metre. Runs before the quiet-zone gates mute anything else of the player.
+	protected static const int LogZ_ZONE_CHECK_MS = 2000;
+
+	protected void LogZ_ZoneCheck()
+	{
+		if (!LogZ_Config.IsLoaded() || !m_LogZ_InitDone || !IsPlayerSelected() || !GetIdentity())
+			return;
+
+		if (LogZ_Config.Get().quiet_zones.Count() == 0 && m_LogZ_Zone == string.Empty)
+			return;
+
+		int time = g_Game.GetTime();
+		if ((time - m_LogZ_LastZoneCheck) < LogZ_ZONE_CHECK_MS)
+			return;
+
+		m_LogZ_LastZoneCheck = time;
+		string zone = LogZ_QuietZones.Find(GetPosition());
+		if (zone == m_LogZ_Zone)
+			return;
+
+		if (m_LogZ_Zone != string.Empty)
+			LogZ_WorldLogger.WithZone(this, m_LogZ_Zone, false);
+
+		m_LogZ_Zone = zone;
+		if (zone != string.Empty)
+			LogZ_WorldLogger.WithZone(this, zone, true);
+	}
+
+	protected void LogZ_ZoneLeave(string msg)
+	{
+		if (m_LogZ_Zone == string.Empty)
+			return;
+
+		LogZ_WorldLogger.WithZone(this, m_LogZ_Zone, false, msg);
+		m_LogZ_Zone = string.Empty;
 	}
 
 	protected void LogZ_Snapshot()

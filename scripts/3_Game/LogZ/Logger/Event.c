@@ -66,6 +66,9 @@ enum LogZ_Event {
 	BASE_BUILDING = 30, // Territory, placement, part build/dismantle/destroy and raid actions of a mod, e.g. Expansion
 	EXPANSION_TELEPORT = 31, // A player's position was set by Expansion_Teleport, e.g. Expansion spawn selection or a teleporter
 
+	ZONE_IN = 32, // A player entered a quiet zone (config `quiet_zones`)
+	ZONE_OUT = 33, // A player left a quiet zone, or disconnected inside one
+
 	COUNT, // Number of events (not an event)
 }
 

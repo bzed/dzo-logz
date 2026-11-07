@@ -35,7 +35,7 @@ class LogZ_GameLogger
 	*/
 	static void WithObject(Object obj, string msg, LogZ_Level lvl, LogZ_Event ev, string slot = "", bool withParent = false, bool withStats = false)
 	{
-		if (!obj || !LogZ_Levels.IsEnabled(lvl) || !LogZ_Events.IsEnabled(ev))
+		if (!obj || !LogZ_Levels.IsEnabled(lvl) || !LogZ_Events.IsEnabled(ev) || LogZ_QuietZones.MutesObject(ev, obj))
 			return;
 
 		ref map<string, string> dto = new map<string, string>();
@@ -109,7 +109,7 @@ class LogZ_GameLogger
 			return;
 
 		EntityAI source = EntityAI.Cast(info.GetSource());
-		if (!source)
+		if (!source || LogZ_QuietZones.MutesObject(LogZ_Event.SYSTEM_GAME, source))
 			return;
 
 		Man shooter = source.GetHierarchyRootPlayer();
@@ -198,6 +198,10 @@ class LogZ_GameLogger
 		s_ZoneClaim = null;
 
 		if (!g_Game.IsDedicatedServer() || !LogZ_Config.IsLoaded())
+			return;
+
+		// quiet zone: no claim line and no zone-origin state either (the zone line is muted too)
+		if (LogZ_QuietZones.Mutes(LogZ_Event.SYSTEM_GAME, pos))
 			return;
 
 		EntityAI src = EntityAI.Cast(source);
@@ -426,7 +430,7 @@ class LogZ_GameLogger
 	*/
 	static void WithObjectAndOwner(Object obj, Object owner, string msg, LogZ_Level lvl, LogZ_Event ev, string slot = "", bool withParents = false, bool withStats = false)
 	{
-		if (!obj || !LogZ_Levels.IsEnabled(lvl) || !LogZ_Events.IsEnabled(ev))
+		if (!obj || !LogZ_Levels.IsEnabled(lvl) || !LogZ_Events.IsEnabled(ev) || LogZ_QuietZones.MutesObject(ev, obj))
 			return;
 
 		ref map<string, string> dto = new map<string, string>();
