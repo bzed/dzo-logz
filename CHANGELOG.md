@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning][].
 
 ### Added
 
+* Quiet zones: config `quiet_zones` (name, x, y, z, radius; a sphere, empty by default) mutes shots, hits,
+  claims, explosives, actions, inventory, triggers and snapshots inside it. Player kills, connects, disconnects,
+  chat and admin lines stay, and the new events `zone.in` / `zone.out` mark a player entering or leaving
 * Vanilla code locks (`code.lock`): guesses and outcomes (`CodeLockComponent.CheckCodeRequest`, the interact
   and reset actions, digital code lock battery and power events; WP-20, throttled) and combination lock
   unlocks with the side, inside or outside (WP-24)

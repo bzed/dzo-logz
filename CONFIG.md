@@ -59,6 +59,12 @@ Changes require a server restart to take effect.
   Damage thresholds for hit events.
 * **`geo`** (`ref LogZ_ConfigDTO_Geo`) -
   Geographic coordinate settings.
+* **`quiet_zones`** (`ref array<ref LogZ_ConfigDTO_QuietZone>`) -
+  Spheres in which almost all event logging is switched off (endgame fights,
+  where the volume of shots, hits and explosions causes server lag). Empty
+  by default: nothing is muted. Inside a zone only player kills/deaths,
+  connects/disconnects, chat, admin lines and the `zone.in` / `zone.out`
+  events of the zone are still written.
 
 ### Settings
 
@@ -216,6 +222,18 @@ Changes require a server restart to take effect.
   map size is larger than the game world size. (For example, iZurvive tiles
   for Chernarus have a size of `15926`, although the world size is `15360`).
 
+### QuietZone
+
+* **`name`** (`string`) = "quiet" -
+  Zone name, written on the `zone.in` / `zone.out` lines.
+* **`x`** (`float`) -
+  Centre of the sphere in world coordinates. `y` is the height, so the zone
+  is a globe, not a cylinder: set it to the ground height at the centre.
+* **`y`** (`float`) -
+* **`z`** (`float`) -
+* **`radius`** (`float`) = 300 -
+  Radius in metres. 0 or less disables the zone.
+
 ## Event Filters
 
 Events control what gets logged. Logging every hit or step costs disk I/O on
@@ -286,3 +304,5 @@ meaning and includes events added later.
 | `code.lock` | **-** | `268435456` | Code lock guesses, unlock/lock/code changes of vanilla and mod locks (e.g. Expansion) |
 | `base.building` | **-** | `536870912` | Territory, placement, part build/dismantle/destroy and raid actions of a mod, e.g. Expansion |
 | `expansion.teleport` | **-** | `1073741824` | A player's position was set by Expansion_Teleport, e.g. Expansion spawn selection or a teleporter |
+| `zone.in` | **-** | - | A player entered a quiet zone (config `quiet_zones`) |
+| `zone.out` | **-** | - | A player left a quiet zone, or disconnected inside one |

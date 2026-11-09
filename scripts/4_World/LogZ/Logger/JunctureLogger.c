@@ -176,7 +176,7 @@ class LogZ_JunctureLogger
 		if (isBurst)
 			lvl = LogZ_Level.WARN;
 
-		if (!LogZ_Levels.IsEnabled(lvl) || !LogZ_Events.IsEnabled(LogZ_Event.PLAYER_ACTIVITY))
+		if (!LogZ_Levels.IsEnabled(lvl) || !LogZ_Events.IsEnabled(LogZ_Event.PLAYER_ACTIVITY) || LogZ_QuietZones.MutesObject(LogZ_Event.PLAYER_ACTIVITY, player))
 			return;
 
 		int intervalMs = LogZ_Config.Get().throttling.sync_juncture_ms;

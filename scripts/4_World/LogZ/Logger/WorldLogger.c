@@ -28,7 +28,7 @@ class LogZ_WorldLogger
 	*/
 	static void WithPlayer(PlayerBase player, string msg = "", LogZ_Level lvl = 2, LogZ_Event eventType = 0)
 	{
-		if (!player || !LogZ_Levels.IsEnabled(lvl) || !LogZ_Events.IsEnabled(eventType))
+		if (!player || !LogZ_Levels.IsEnabled(lvl) || !LogZ_Events.IsEnabled(eventType) || LogZ_QuietZones.MutesObject(eventType, player))
 			return;
 
 		if (msg == string.Empty)
@@ -59,7 +59,7 @@ class LogZ_WorldLogger
 			return;
 
 		LogZ_Event eventType = ResolveVictimEvent(victim, false);
-		if (!LogZ_Events.IsEnabled(eventType))
+		if (!LogZ_Events.IsEnabled(eventType) || LogZ_QuietZones.MutesObject(eventType, victim))
 			return;
 
 		ref map<string, string> dto = new map<string, string>();
@@ -134,7 +134,11 @@ class LogZ_WorldLogger
 			return null;
 
 		LogZ_Event eventType = ResolveVictimEvent(victim, true);
-		if (!LogZ_Events.IsEnabled(eventType))
+		if (!LogZ_Events.IsEnabled(eventType) || LogZ_QuietZones.MutesObject(eventType, victim))
+			return null;
+
+		// a shooter inside a quiet zone has no weapon.fire line: do not leave the hit without its shot
+		if (source && LogZ_QuietZones.MutesObject(eventType, source))
 			return null;
 
 		if (damageResult) {
@@ -407,7 +411,7 @@ class LogZ_WorldLogger
 	*/
 	static void WithContaminatedArea(ContaminatedArea_Local zone)
 	{
-		if (!zone || !LogZ_Events.IsEnabled(LogZ_Event.SYSTEM_WORLD))
+		if (!zone || !LogZ_Events.IsEnabled(LogZ_Event.SYSTEM_WORLD) || LogZ_QuietZones.MutesObject(LogZ_Event.SYSTEM_WORLD, zone))
 			return;
 
 		LogZ_Level lvl = LogZ_Level.INFO;
@@ -464,7 +468,7 @@ class LogZ_WorldLogger
 	*/
 	static void WithWeaponFire(Weapon_Base weapon, int muzzle)
 	{
-		if (!LogZ_Config.IsLoaded() || !weapon || !LogZ_Levels.IsEnabled(LogZ_Level.INFO) || !LogZ_Events.IsEnabled(LogZ_Event.WEAPON_FIRE))
+		if (!LogZ_Config.IsLoaded() || !weapon || !LogZ_Levels.IsEnabled(LogZ_Level.INFO) || !LogZ_Events.IsEnabled(LogZ_Event.WEAPON_FIRE) || LogZ_QuietZones.MutesObject(LogZ_Event.WEAPON_FIRE, weapon))
 			return;
 
 		PlayerBase shooter = PlayerBase.Cast(weapon.GetHierarchyRootPlayer());
@@ -529,7 +533,7 @@ class LogZ_WorldLogger
 	*/
 	static void WithMeleeSwing(PlayerBase player, InventoryItem weapon, EntityAI target, DayZPlayerImplementMeleeCombat combat, EMeleeHitType hitType)
 	{
-		if (!LogZ_Config.IsLoaded() || !player || !combat || !LogZ_Levels.IsEnabled(LogZ_Level.INFO) || !LogZ_Events.IsEnabled(LogZ_Event.PLAYER_ACTIVITY))
+		if (!LogZ_Config.IsLoaded() || !player || !combat || !LogZ_Levels.IsEnabled(LogZ_Level.INFO) || !LogZ_Events.IsEnabled(LogZ_Event.PLAYER_ACTIVITY) || LogZ_QuietZones.MutesObject(LogZ_Event.PLAYER_ACTIVITY, player))
 			return;
 
 		if (LogZ_Config.Get().filters.skip_ai_melee_swing && !player.GetIdentity())
@@ -566,7 +570,7 @@ class LogZ_WorldLogger
 	*/
 	static void WithPlayerSnapshot(PlayerBase player)
 	{
-		if (!LogZ_Levels.IsEnabled(LogZ_Level.INFO) || !LogZ_Events.IsEnabled(LogZ_Event.PLAYER_ACTIVITY))
+		if (!LogZ_Levels.IsEnabled(LogZ_Level.INFO) || !LogZ_Events.IsEnabled(LogZ_Event.PLAYER_ACTIVITY) || LogZ_QuietZones.MutesObject(LogZ_Event.PLAYER_ACTIVITY, player))
 			return;
 
 		ref map<string, string> dto = new map<string, string>();
@@ -595,7 +599,7 @@ class LogZ_WorldLogger
 		if (!player || !LogZ_PlayerStates.IsTracked(id))
 			return;
 
-		if (!LogZ_Levels.IsEnabled(LogZ_Level.INFO) || !LogZ_Events.IsEnabled(LogZ_Event.PLAYER_ACTIVITY))
+		if (!LogZ_Levels.IsEnabled(LogZ_Level.INFO) || !LogZ_Events.IsEnabled(LogZ_Event.PLAYER_ACTIVITY) || LogZ_QuietZones.MutesObject(LogZ_Event.PLAYER_ACTIVITY, player))
 			return;
 
 		if (!LogZ_Config.IsLoaded() || !player.IsPlayerSelected())
@@ -628,6 +632,41 @@ class LogZ_WorldLogger
 	}
 
 	/**
+	    \brief Log that a player entered or left a quiet zone (config `quiet_zones`).
+	    \details Event ZONE_IN / ZONE_OUT, the player as "object" and the zone name as "zone".
+	    \param player   Player.
+	    \param zoneName Name of the zone.
+	    \param inside   True for zone.in, false for zone.out.
+	    \param msg      Optional message override.
+	*/
+	static void WithZone(PlayerBase player, string zoneName, bool inside, string msg = "")
+	{
+		LogZ_Event ev = LogZ_Event.ZONE_OUT;
+		if (inside)
+			ev = LogZ_Event.ZONE_IN;
+
+		if (!player || !LogZ_Levels.IsEnabled(LogZ_Level.INFO) || !LogZ_Events.IsEnabled(ev))
+			return;
+
+		if (msg == string.Empty) {
+			if (inside)
+				msg = "entered quiet zone";
+			else
+				msg = "left quiet zone";
+		}
+
+		ref map<string, string> dto = new map<string, string>();
+		string json;
+
+		if (LogZ_GameLogger.SerializeObject(player, json))
+			dto.Insert("object", json);
+
+		dto.Insert("zone", zoneName);
+
+		LogZ.Log(msg, LogZ_Level.INFO, ev, dto);
+	}
+
+	/**
 	    \brief Log a periodic transport snapshot (WP-6).
 	    \details
 	        Wire event is SYSTEM_WORLD (no free enum bit) with msg "transport snapshot"; the
@@ -635,7 +674,7 @@ class LogZ_WorldLogger
 	*/
 	static void WithTransportSnapshot(Transport veh)
 	{
-		if (!LogZ_Levels.IsEnabled(LogZ_Level.INFO) || !LogZ_Events.IsEnabled(LogZ_Event.SYSTEM_WORLD))
+		if (!LogZ_Levels.IsEnabled(LogZ_Level.INFO) || !LogZ_Events.IsEnabled(LogZ_Event.SYSTEM_WORLD) || LogZ_QuietZones.MutesObject(LogZ_Event.SYSTEM_WORLD, veh))
 			return;
 
 		ref map<string, string> dto = new map<string, string>();
@@ -663,6 +702,9 @@ class LogZ_WorldLogger
 	static void WithTargetLine(LogZ_Event ev, string msg, LogZ_Level lvl, Object target, PlayerBase player, map<string, string> extra = null)
 	{
 		if (!LogZ_Levels.IsEnabled(lvl) || !LogZ_Events.IsEnabled(ev))
+			return;
+
+		if (LogZ_QuietZones.MutesObject(ev, target) || (!target && LogZ_QuietZones.MutesObject(ev, player)))
 			return;
 
 		ref map<string, string> dto = new map<string, string>();
@@ -776,6 +818,9 @@ class LogZ_WorldLogger
 			eventType = LogZ_Event.ACTION_END;
 			msg = "action end";
 		}
+
+		if (LogZ_QuietZones.MutesObject(eventType, action_data.m_Player))
+			return;
 
 		ref map<string, string> dto = new map<string, string>();
 		string json;
