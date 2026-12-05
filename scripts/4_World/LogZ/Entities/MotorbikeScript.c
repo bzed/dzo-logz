@@ -173,15 +173,40 @@ modded class MotorbikeScript
 	}
 
 	// * --- crash damage to the crew ---
-	// DamageCrew changes health and shock directly, so a rider's drop has no hit line of its own.
-	override protected void DamageCrew(float dmg)
-	{
-		LogZ_CrewDamage before = LogZ_CrewDamage.Take(this);
+	// Since 1.30.164423 the engine applies crew crash damage natively (ApplyCrewContactDamage) right
+	// before it calls OnContactDamageBig, and changes health and shock directly, so a rider's drop has no
+	// hit line of its own. OnContact runs for every contact before the damage is processed: the crew's
+	// vitals are taken there and written once the big tier hook fires.
+	protected ref LogZ_CrewDamage m_LogZ_CrewBefore;
+	protected int m_LogZ_CrewBeforeTime = -1;
 
-		super.DamageCrew(dmg);
+	override void OnContact(string zoneName, vector localPos, IEntity other, Contact data)
+	{
+		super.OnContact(zoneName, localPos, other, data);
+
+		if (!LogZ_Config.IsLoaded() || !g_Game.IsServer() || !HasCrew())
+			return;
+
+		// several zones can touch in one step, one snapshot per step is enough
+		int time = g_Game.GetTime();
+		if (m_LogZ_CrewBefore && time == m_LogZ_CrewBeforeTime)
+			return;
+
+		m_LogZ_CrewBefore = LogZ_CrewDamage.Take(this);
+		m_LogZ_CrewBeforeTime = time;
+	}
+
+	override protected void OnContactDamageBig(float crewDmgBase)
+	{
+		super.OnContactDamageBig(crewDmgBase);
+
+		LogZ_CrewDamage before = m_LogZ_CrewBefore;
+		m_LogZ_CrewBefore = null;
+		if (!before)
+			before = LogZ_CrewDamage.Take(this);
 
 		if (before)
-			before.Write(this, dmg);
+			before.Write(this, crewDmgBase);
 	}
 }
 #endif

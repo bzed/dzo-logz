@@ -8,8 +8,11 @@
 /**
     \brief Vanilla DayZ 1.30 digital code lock (WP-20): guesses, unlocks, locks, resets, battery and power loss.
     \details
-        The server accepts a code guess from RPC_CODE_LOCK_REQUEST without a distance, rate or lockout
-        check (the lockout is enforced in the client UI only), so every guess is judged by the analyzer.
+        Since DayZ 1.30.164423 the server rejects a code request from RPC_CODE_LOCK_REQUEST before the
+        PIN is compared when the sender is unknown, dead, unconscious, restrained, farther than 5 m, behind
+        the lock, the lock has no power or the brute force protection is active, and it refuses to set a PIN
+        with non-digit characters or on a lock that may not get one (bunker). These requests are logged as
+        "code lock request rejected" with a reason; a rate check still exists only in the client UI.
         The PIN is never logged, only its length.
 */
 modded class CodeLockComponent
@@ -51,17 +54,29 @@ modded class CodeLockComponent
 		int stage = m_Stage;
 		int wrong = m_WrongCodeCount;
 
+		PlayerBase player;
+		if (identity)
+			player = PlayerBase.Cast(identity.GetPlayer());
+
+		// the reason vanilla will reject the request for, taken before super changes any state
+		string rejected = LogZ_RejectReason(pin, player, hadPin);
+
 		super.CheckCodeRequest(pin, identity);
 
 		if (!LogZ_Config.IsLoaded())
 			return;
 
-		PlayerBase player;
-		if (identity)
-			player = PlayerBase.Cast(identity.GetPlayer());
-
 		ref map<string, string> extra = new map<string, string>();
 		extra.Insert("pin_length", pin.Length().ToString());
+
+		if (rejected != "") {
+			extra.Insert("reason", rejected);
+			if (LogZ_Throttled(extra))
+				return;
+
+			LogZ_Line("code lock request rejected", LogZ_Level.WARN, player, stage, protection, wrong, extra);
+			return;
+		}
 
 		if (!hadPin) {
 			if (m_HasPIN)
@@ -83,12 +98,70 @@ modded class CodeLockComponent
 			return;
 		}
 
-		// A brute-force client sends thousands of guesses a second: log at most one per window and
-		// carry the number of dropped ones on the next line.
+		if (LogZ_Throttled(extra))
+			return;
+
+		LogZ_Line("code lock wrong code", LogZ_Level.WARN, player, stage, protection, wrong, extra);
+	}
+
+	/**
+	    \brief Mirror of the vanilla 1.30.164423 checks in CheckCodeRequest that run before the PIN is
+	    compared (ValidateCodeRequest, the brute force gate, CanSetCode, IsDigitsOnly).
+	    \return The reason the request is rejected, "" when vanilla evaluates the PIN.
+	*/
+	protected string LogZ_RejectReason(string pin, PlayerBase player, bool hadPin)
+	{
+		if (!player)
+			return "unknown_sender";
+
+		if (!player.IsAlive() || player.IsUnconscious() || player.IsRestrained())
+			return "sender_down";
+
+		vector parentPos = GetPosition();
+		if (parentPos == vector.Zero)
+			return "no_position";
+
+		if (vector.DistanceSq(player.GetPosition(), parentPos) > CODELOCK_MAX_CODE_DISTANCE_SQ)
+			return "out_of_range";
+
+		DigitalCodeLock codeLock = DigitalCodeLock.Cast(m_Parent);
+		if (codeLock) {
+			if (!codeLock.HasEnergy())
+				return "no_power";
+
+			if (codeLock.IsPlayerOnBackside(player))
+				return "backside";
+		}
+
+		if (m_HasBruteForceProtection)
+			return "protection_active";
+
+		if (hadPin)
+			return "";
+
+		if (!codeLock || !codeLock.CanSetCode())
+			return "set_code_not_allowed";
+
+		for (int i = 0; i < pin.Length(); i++) {
+			int c = pin.Get(i).ToAscii();
+			if (c < 48 || c > 57)
+				return "non_digit_pin";
+		}
+
+		return "";
+	}
+
+	/**
+	    \brief A brute-force client sends thousands of requests a second: log at most one per window and
+	    carry the number of dropped ones on the next line (shared by wrong codes and rejected requests).
+	    \return true when this line is dropped.
+	*/
+	protected bool LogZ_Throttled(map<string, string> extra)
+	{
 		int now = g_Game.GetTime();
 		if (now - m_LogZ_LastWrongMs < LogZ_Config.Get().throttling.code_lock_ms) {
 			m_LogZ_Suppressed++;
-			return;
+			return true;
 		}
 
 		m_LogZ_LastWrongMs = now;
@@ -97,7 +170,7 @@ modded class CodeLockComponent
 			m_LogZ_Suppressed = 0;
 		}
 
-		LogZ_Line("code lock wrong code", LogZ_Level.WARN, player, stage, protection, wrong, extra);
+		return false;
 	}
 }
 

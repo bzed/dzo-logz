@@ -119,8 +119,9 @@ pbo -H prefix=dzo_logz <output>/dzo_logz.pbo -C . config.cpp scripts LICENSE
   Verified on a local dedicated server 2026-09-23: packing the files under a `logz/`
   folder *without* the header makes the server read the mod's config (the `LOGZ` define
   appears) but load **none** of its scripts, silently — no error, the Game module stays
-  at the vanilla file and class count (416 / 1379 on 1.29); with the header it loads 437 / 1418. Vanilla 1.30.164078
-  is Game 440 files / 1485 classes, World 2321 / 6183; this fork with its Expansion addon: 462 / 1525 and 2353 / 6218 (2026-10-16).
+  at the vanilla file and class count (416 / 1379 on 1.29); with the header it loads 437 / 1418. Vanilla 1.30.164423
+  (Update 4) is Game 440 files / 1486 classes, World 2325 / 6201; this fork with its Expansion addon: 463 / 1530 and
+  2362 / 6244 (2026-12-05).
   Path case does not matter (a fully lowercased tree behaved the same as mixed case).
 - Install the result as `<servermod-dir>/@dzo_logz/addons/dzo_logz.pbo`, matching
   upstream's build layout (`@logz/addons/logz.pbo`) and the `-servermod=@dzo_logz`

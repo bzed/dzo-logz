@@ -6,11 +6,12 @@
 
 #ifdef SERVER
 /**
-    \brief Health and shock of a vehicle's crew before a crash, to log what DamageCrew did (WP-23).
+    \brief Health and shock of a vehicle's crew before a crash, to log what the crash did (WP-23).
     \details
-        CarScript.DamageCrew and MotorbikeScript.DamageCrew change health and shock directly
-        (AddHealth/SetHealth) and never raise EEHitBy, so a drop in a rider's vitals has no hit line.
-        Take before calling super, Write after.
+        Crew crash damage changes health and shock directly and never raises EEHitBy, so a drop in a
+        rider's vitals has no hit line. Since DayZ 1.30.164423 the engine applies it natively
+        (Transport.ApplyCrewContactDamage) just before OnContactDamageBig: CarScript and
+        MotorbikeScript Take in OnContact and Write in OnContactDamageBig.
 */
 class LogZ_CrewDamage
 {
