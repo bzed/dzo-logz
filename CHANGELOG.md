@@ -95,6 +95,13 @@ and this project adheres to [Semantic Versioning][].
 
 ### Changed
 
+* DayZ 1.30 Update 4 (1.30.164423): the engine now applies crew crash damage natively and no longer calls
+  `DamageCrew`, so the `transport crew damage` line is written from `OnContactDamageBig`, with the crew's vitals
+  taken in `OnContact` (same line shape; `dmg` is the crew damage base)
+* DayZ 1.30 Update 4: code lock requests the server refuses before comparing the PIN (sender down, restrained,
+  farther than 5 m, behind the lock, no power, lockout active, non-digit or bunker PIN) are logged as
+  `code lock request rejected` with a `reason` instead of `code lock wrong code` / `code lock code rejected`;
+  they share the `throttling.code_lock_ms` budget
 * `yaw` of every object is a float (it was rounded to a whole degree). A shooter's yaw is the aim direction, and a degree is
   a metre at 60 m. Old lines still carry integers.
 * The fork is renamed `dzo_logz`: mod, addon prefix, PBOs, `@dzo_logz` and signing key. Configuration and logs

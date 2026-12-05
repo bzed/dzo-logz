@@ -192,9 +192,9 @@ Changes require a server restart to take effect.
   Minimum interval in milliseconds between `rpc sender mismatch` lines per
   player.
 * **`throttling.code_lock_ms`** (`int`) = 250 -
-  Minimum interval in milliseconds between `code lock wrong code` lines per
-  lock. Dropped lines are counted in `suppressed` on the next line that is
-  logged.
+  Minimum interval in milliseconds between `code lock wrong code` and `code
+  lock request rejected` lines per lock (one shared budget). Dropped lines
+  are counted in `suppressed` on the next line that is logged.
 
 ### Thresholds
 

@@ -319,7 +319,8 @@ class LogZ_ConfigDTO_Throttling
 	// Minimum interval in milliseconds between `rpc sender mismatch` lines per player.
 	int rpc_audit_ms = 1000;
 
-	// Minimum interval in milliseconds between `code lock wrong code` lines per lock.
+	// Minimum interval in milliseconds between `code lock wrong code` and
+	// `code lock request rejected` lines per lock (one shared budget).
 	// Dropped lines are counted in `suppressed` on the next line that is logged.
 	int code_lock_ms = 250;
 
