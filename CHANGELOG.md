@@ -102,6 +102,9 @@ and this project adheres to [Semantic Versioning][].
   farther than 5 m, behind the lock, no power, lockout active, non-digit or bunker PIN) are logged as
   `code lock request rejected` with a `reason` instead of `code lock wrong code` / `code lock code rejected`;
   they share the `throttling.code_lock_ms` budget
+* DayZ Expansion 1.9.87 no longer calls `ItemBase.RaidLog`, so `raid damage` had gone silent: the Expansion addon now
+  hooks its callers instead, `ItemBase.EEHitBy` for base parts and safes and
+  `ExpansionActionDestroyBase.OnFinishProgressServer` for tool cycles (same line shape)
 * `yaw` of every object is a float (it was rounded to a whole degree). A shooter's yaw is the aim direction, and a degree is
   a metre at 60 m. Old lines still carry integers.
 * The fork is renamed `dzo_logz`: mod, addon prefix, PBOs, `@dzo_logz` and signing key. Configuration and logs

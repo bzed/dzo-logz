@@ -38,7 +38,7 @@ expansion/              second addon dzo_logz_expansion.pbo: hooks for DayZ Expa
 tools/                  validation, doc generation, formatting, build
 ```
 
-**Hooks into other mods (verified 2026-09-26 with Expansion 1.9.73):** logz must never depend on
+**Hooks into other mods (verified 2026-09-26 with Expansion 1.9.73, again 2026-12-06 with bundle 1.9.87 and Core/BaseBuilding 1.9.86):** logz must never depend on
 another mod. A `modded class` that overrides a method another mod added only compiles if that
 mod's scripts compile first, and addon order comes from `CfgPatches requiredAddons` - logz's own
 addon requires only vanilla, so it compiles before Expansion ("marked as override, but there is no

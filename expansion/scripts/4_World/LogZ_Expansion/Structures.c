@@ -184,10 +184,9 @@ modded class ItemBase
 	// Raid damage: called for every hit that damaged a base structure or safe, and for every finished
 	// cycle of a destroy action (tool in hands: lock, barbed wire, safe). Tool cycles have no ammo.
 	// Weapon and explosion hits are also written as building.hit lines, so those are only DEBUG here.
-	override void RaidLog(EntityAI source, string damageZone, string ammo, float health, float dmg, float damageMultiplier)
+	// Called from the EEHitBy and ExpansionActionDestroyBase hooks below (Expansion 1.9.87+).
+	void LogZ_RaidDamage(EntityAI source, string damageZone, string ammo, float health, float dmg, float damageMultiplier)
 	{
-		super.RaidLog(source, damageZone, ammo, health, dmg, damageMultiplier);
-
 		if ((dmg * damageMultiplier) == 0)
 			return;
 
@@ -229,6 +228,65 @@ modded class ItemBase
 		}
 
 		LogZ_ExpansionLogger.WithBase("raid damage", lvl, this, player, extra);
+	}
+}
+
+// Expansion 1.9.87 reports raid damage to ExpansionLogSettings.RaidLog directly; ItemBase.RaidLog is obsolete
+// and no longer called. That settings class cannot be modded from another addon (Expansion instantiates
+// ExpansionJsonFileParser<ExpansionLogSettings> on it, and a modded copy breaks the Game module), so the two
+// 4_World call sites are mirrored instead: the item hit path below and ExpansionActionDestroyBase.
+// Expansion also reports hits on buildings that way; only items (base parts, safes) were ever logged.
+modded class ItemBase
+{
+	override void EEHitBy(TotalDamageResult damageResult, int damageType, EntityAI source, int component, string dmgZone, string ammo, vector modelPos, float speedCoef)
+	{
+		super.EEHitBy(damageResult, damageType, source, component, dmgZone, ammo, modelPos, speedCoef);
+
+		if (!IsInherited(BaseBuildingBase) && !IsInherited(ExpansionSafeBase))
+			return;
+
+		// same values Expansion's ItemBase.EEHitBy passes to RaidLog
+		string damageZone = dmgZone;
+		if (damageZone == "")
+			damageZone = "GlobalHealth";
+
+		float health = m_Expansion_HealthBeforeHit[dmgZone];
+		float dmg = damageResult.GetDamage(damageZone, "Health");
+
+		if (damageType == DT_EXPLOSION && ExpansionDamageSystem.IsEnabledForExplosionTarget(this)) {
+			if (!GetHierarchyParent() && source && !source.GetHierarchyRootPlayer()) {
+				float baseDmg = ExpansionDamageSystem.GetExplosionDamage(source, this, ammo);
+				if (baseDmg > dmg)
+					dmg = baseDmg;
+			}
+		}
+
+		LogZ_RaidDamage(source, damageZone, ammo, health, dmg, m_Expansion_DamageMultiplier);
+	}
+}
+
+// One finished cycle of a destroy action with a tool (lock, barbed wire, safe): Expansion logs the health
+// before the cycle and the damage it dealt; the damage is taken here as the difference.
+modded class ExpansionActionDestroyBase
+{
+	override void OnFinishProgressServer(ActionData action_data)
+	{
+		ItemBase target;
+		float before;
+		Object targetObject = action_data.m_Target.GetParentOrObject();
+		if (CanBeDestroyed(targetObject)) {
+			Object actual = GetActualTargetObjectEx(targetObject, action_data.m_Target.GetComponentIndex());
+			if (actual && CanBeDestroyed(actual)) {
+				target = ItemBase.Cast(actual);
+				if (target)
+					before = target.GetHealth();
+			}
+		}
+
+		super.OnFinishProgressServer(action_data);
+
+		if (target)
+			target.LogZ_RaidDamage(action_data.m_MainItem, "", "", before, before - target.GetHealth(), 1.0);
 	}
 }
 
