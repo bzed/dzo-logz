@@ -12,10 +12,9 @@ logz-specific part.
 ## 0. Identity
 
 - **Project:** LogZ — NDJSON structured logger for DayZ servers. Server-side
-  mod (`-servermod=@dzo_logz`), no client key required. Upstream:
-  <https://github.com/WoozyMasta/logz> (this checkout is a clone; commits here
-  are by WoozyMasta upstream — do not rewrite upstream history).
-- **Licence:** GPL-3.0-or-later, copyright WoozyMasta. Every `.c` file starts
+  mod (`-servermod=@dzo_logz`), no client key required. Repository:
+  <https://github.com/bzed/dzo-logz> (`origin`). Do not rewrite published history.
+- **Licence:** GPL-3.0-or-later; keep the existing copyright headers. Every `.c` file starts
   with the SPDX header and `#ifdef SERVER` as the first code line —
   `tools/validate.sh` enforces both, plus ASCII-only sources.
 - **Name:** the fork is renamed `dzo_logz` (mod, addon prefix, PBOs, `@dzo_logz`, key `dzo_logz`) to
@@ -83,7 +82,7 @@ there before changing a hook; never edit or copy from that tree into a commit.
 - Formatting: astyle with `.astylerc` (K&R style, tabs, `--pad-oper`,
   `--pad-comma`, `--pad-header`, `--squeeze-lines=2`, `--remove-braces`).
   `astyle` is not installed on this machine — install it (`apt install
-  astyle`) before reformatting, or leave formatting to upstream's CI.
+  astyle`) before reformatting, or leave formatting alone.
 - Docs are generated, not hand-written: `CONFIG.md` is produced by
   `tools/config.sh` from `Config/DTO.c` and `Logger/Event.c`; `METRICS.md` by
   `tools/metrics.sh`. When you add a config option or event, regenerate the
@@ -101,7 +100,7 @@ checkout — run `awk -f tools/first_code_line.awk` yourself, or `chmod +x` the
 
 ## 3. Building the PBO (verified on this machine)
 
-The upstream `tools/build.sh` targets Windows AddonBuilder. On this Linux
+`tools/build.sh` targets Windows AddonBuilder. On this Linux
 machine, build with dayz-dev-tools instead:
 
 `bash tools/build-linux.sh` runs the command below and writes
@@ -123,8 +122,7 @@ pbo -H prefix=dzo_logz <output>/dzo_logz.pbo -C . config.cpp scripts LICENSE
   (Update 4) is Game 440 files / 1486 classes, World 2325 / 6201; this fork with its Expansion addon: 463 / 1530 and
   2362 / 6244 (2026-12-05).
   Path case does not matter (a fully lowercased tree behaved the same as mixed case).
-- Install the result as `<servermod-dir>/@dzo_logz/addons/dzo_logz.pbo`, matching
-  upstream's build layout (`@logz/addons/logz.pbo`) and the `-servermod=@dzo_logz`
+- Install the result as `<servermod-dir>/@dzo_logz/addons/dzo_logz.pbo`, matching the `-servermod=@dzo_logz`
   launch parameter from the README.
 - `pbo` is provided by dayz-dev-tools, installed from the local checkout:
   `uv tool install <workspace>/dayz-dev-tools`. `unpbo --list` verifies the
@@ -218,8 +216,7 @@ executes server-side:
 - Branch off `master` before editing (`feat/…`, `fix/…`, `docs/…`). Do not
   commit directly to `master` except for trivial single-file doc fixes.
 - Commit messages: imperative subject, conventional-commit style prefix
-  (`feat:`, `fix:`, `ci:`, `docs:`) as upstream does.
+  (`feat:`, `fix:`, `ci:`, `docs:`).
 - Never commit: generated doc state mid-build, stamped `Constants.c` values,
   `tags`, build artefacts.
-- Pushing to `WoozyMasta` (the upstream remote) requires explicit user approval;
-  `origin` (bzed/dzo-logz) is our remote.
+- Push only to `origin` (bzed/dzo-logz).
