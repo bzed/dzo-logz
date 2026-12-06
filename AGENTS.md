@@ -221,5 +221,5 @@ executes server-side:
   (`feat:`, `fix:`, `ci:`, `docs:`) as upstream does.
 - Never commit: generated doc state mid-build, stamped `Constants.c` values,
   `tags`, build artefacts.
-- Pushing to `origin` (WoozyMasta's repo) requires explicit user approval —
-  this is an upstream clone, not our remote.
+- Pushing to `WoozyMasta` (the upstream remote) requires explicit user approval;
+  `origin` (bzed/dzo-logz) is our remote.
